@@ -1,0 +1,31 @@
+# The webhook only needs read access to the four kinds it models.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: pfw-webhook
+  namespace: privacy-firewall
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: pfw-webhook-reader
+rules:
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims", "pods", "services"]
+    verbs: ["get", "list"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: pfw-webhook-reader
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: pfw-webhook-reader
+subjects:
+  - kind: ServiceAccount
+    name: pfw-webhook
+    namespace: privacy-firewall

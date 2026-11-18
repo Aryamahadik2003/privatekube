@@ -1,0 +1,2420 @@
+{
+ "full": [
+  {
+   "kind": "decision",
+   "scenario": "direct-match-allow",
+   "tags": [
+    "match",
+    "direct"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0015,
+    "analysis_ms": 0.0607,
+    "total_ms": 0.0845
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "direct-mismatch-deny",
+   "tags": [
+    "mismatch",
+    "direct"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "Service/ads",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": true,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/ads",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/ads"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
+   "timings": {
+    "api_read_ms": 0.001,
+    "analysis_ms": 0.1693,
+    "total_ms": 0.1843
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "case-sensitive-purpose-deny",
+   "tags": [
+    "mismatch",
+    "direct",
+    "exact-match"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/portal",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/portal"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/portal (type NodePort, purpose \"Medical\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: \"medical\" != \"Medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/portal.",
+   "timings": {
+    "api_read_ms": 0.0011,
+    "analysis_ms": 0.081,
+    "total_ms": 0.0963
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "missing-endpoint-purpose-deny",
+   "tags": [
+    "missing-metadata",
+    "direct"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Service/portal",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "MISSING_ENDPOINT_PURPOSE"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/portal",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/portal"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISSING_ENDPOINT_PURPOSE: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose <none>)\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: the endpoint declares no purpose, source requires \"medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/portal.",
+   "timings": {
+    "api_read_ms": 0.0009,
+    "analysis_ms": 0.056,
+    "total_ms": 0.0665
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "private-access-allow",
+   "tags": [
+    "private",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Service/db",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0009,
+    "analysis_ms": 0.0358,
+    "total_ms": 0.0458
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "private-access-allow",
+   "tags": [
+    "private",
+    "multi-hop"
+   ],
+   "step": 1,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0011,
+    "analysis_ms": 0.0509,
+    "total_ms": 0.0703
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "multihop-match-allow",
+   "tags": [
+    "match",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.001,
+    "analysis_ms": 0.0558,
+    "total_ms": 0.0672
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "multihop-mismatch-deny",
+   "tags": [
+    "mismatch",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": true,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/ads",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/db",
+      "deploy/backend",
+      "svc/ads"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/db\n      --[is depended on by]--> Deployment demo/backend\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
+   "timings": {
+    "api_read_ms": 0.0009,
+    "analysis_ms": 0.0846,
+    "total_ms": 0.0958
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "late-dependency-update-deny",
+   "tags": [
+    "mismatch",
+    "multi-hop",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/ads",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/db",
+      "deploy/backend",
+      "svc/ads"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/db\n      --[is depended on by]--> Deployment demo/backend\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
+   "timings": {
+    "api_read_ms": 0.0011,
+    "analysis_ms": 0.0911,
+    "total_ms": 0.1031
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "cycle-match-allow",
+   "tags": [
+    "match",
+    "cycle"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0012,
+    "analysis_ms": 0.0755,
+    "total_ms": 0.0867
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "cycle-mismatch-deny",
+   "tags": [
+    "mismatch",
+    "cycle",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/portal",
+     "path": [
+      "pvc/patients",
+      "deploy/a",
+      "svc/a",
+      "deploy/b",
+      "svc/portal"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/a\n      --[selected by]--> Service demo/a\n      --[is depended on by]--> Deployment demo/b\n      --[selected by]--> Service demo/portal\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/portal.",
+   "timings": {
+    "api_read_ms": 0.0013,
+    "analysis_ms": 0.142,
+    "total_ms": 0.1551
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "sensitive-without-purpose-deny",
+   "tags": [
+    "missing-metadata",
+    "pvc-validation"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "MISSING_PURPOSE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISSING_PURPOSE: PersistentVolumeClaim demo/patients: a sensitive PVC must declare exactly one non-empty privacy.example.org/purpose\n  fix: Ask an operator to add a single purpose to the PVC.",
+   "timings": {
+    "total_ms": 0.0157
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "multiple-purposes-deny",
+   "tags": [
+    "pvc-validation",
+    "exact-match"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "INVALID_PURPOSE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nINVALID_PURPOSE: PersistentVolumeClaim demo/patients: privacy.example.org/purpose must name exactly one purpose, got a list: 'medical,billing'\n  fix: Use one purpose token such as `medical`; matching is case-sensitive.",
+   "timings": {
+    "total_ms": 0.0142
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "invalid-sensitive-value-deny",
+   "tags": [
+    "pvc-validation"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "INVALID_SENSITIVE_ANNOTATION"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nINVALID_SENSITIVE_ANNOTATION: PersistentVolumeClaim demo/patients: privacy.example.org/sensitive must be exactly \"true\" or \"false\" (got 'yes'); quote the value in YAML\n  fix: Set the annotation to exactly \"true\" or \"false\".",
+   "timings": {
+    "total_ms": 0.013
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "multi-source-conflict-deny",
+   "tags": [
+    "mismatch",
+    "multi-source",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/payments",
+     "endpoint": "svc/portal",
+     "path": [
+      "pvc/payments",
+      "deploy/db2",
+      "svc/db2",
+      "deploy/backend",
+      "svc/portal"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/payments (purpose \"financial\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose \"medical\")\n  path:\n    PersistentVolumeClaim demo/payments\n      --[mounted by]--> Deployment demo/db2\n      --[selected by]--> Service demo/db2\n      --[is depended on by]--> Deployment demo/backend\n      --[selected by]--> Service demo/portal\n  mismatch: \"financial\" != \"medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"financial\" on Service demo/portal.",
+   "timings": {
+    "api_read_ms": 0.0016,
+    "analysis_ms": 0.1764,
+    "total_ms": 0.1951
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "multi-source-match-allow",
+   "tags": [
+    "match",
+    "multi-source",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0012,
+    "analysis_ms": 0.099,
+    "total_ms": 0.1107
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "non-sensitive-allow",
+   "tags": [
+    "non-sensitive"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Service/web",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0008,
+    "analysis_ms": 0.0312,
+    "total_ms": 0.0396
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "unresolved-service-deny",
+   "tags": [
+    "unresolved-reference"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "UNRESOLVED_SERVICE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNRESOLVED_SERVICE: Deployment demo/backend: declares a dependency on Service demo/ghost, which does not exist (create the Service first; it may select no Pods yet)\n  fix: Create the referenced Service first (it may select no Pods yet).",
+   "timings": {
+    "api_read_ms": 0.0006,
+    "analysis_ms": 0.0154,
+    "total_ms": 0.0275
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "unresolved-pvc-deny",
+   "tags": [
+    "unresolved-reference"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/db",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "UNRESOLVED_PVC"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNRESOLVED_PVC: Deployment demo/db: mounts PersistentVolumeClaim demo/missing, which does not exist (create the PVC first)\n  fix: Create the referenced PVC first.",
+   "timings": {
+    "api_read_ms": 0.0006,
+    "analysis_ms": 0.012,
+    "total_ms": 0.0199
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "cross-namespace-deny",
+   "tags": [
+    "unresolved-reference",
+    "out-of-scope"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "CROSS_NAMESPACE_REFERENCE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nCROSS_NAMESPACE_REFERENCE: Deployment demo/backend: depends on Service other/db in another namespace; cross-namespace dependencies are out of scope and cannot be analyzed, so they are rejected\n  fix: Keep dependencies inside the workload's namespace.",
+   "timings": {
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0099,
+    "total_ms": 0.0187
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "malformed-dependency-deny",
+   "tags": [
+    "metadata-validation"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "MALFORMED_DEPENDENCY"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMALFORMED_DEPENDENCY: Deployment demo/backend: privacy.example.org/depends-on has an empty entry in 'demo/db,,demo/cache'; use a list like \"ns/service,ns/other\"\n  fix: Use a comma-separated list of namespace/service names.",
+   "timings": {
+    "total_ms": 0.0163
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "malformed-dependency-deny",
+   "tags": [
+    "metadata-validation"
+   ],
+   "step": 1,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "MISPLACED_DEPENDENCY"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISPLACED_DEPENDENCY: Deployment demo/backend: privacy.example.org/depends-on is set on the Deployment's own metadata, which is not copied to Pods; move it to spec.template.metadata.annotations\n  fix: Put depends-on under spec.template.metadata.annotations.",
+   "timings": {
+    "total_ms": 0.0092
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "purpose-update-by-operator-deny",
+   "tags": [
+    "mismatch",
+    "direct",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/portal",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/portal"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"advertising\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose \"medical\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: \"advertising\" != \"medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"advertising\" on Service demo/portal.",
+   "timings": {
+    "api_read_ms": 0.0009,
+    "analysis_ms": 0.067,
+    "total_ms": 0.0812
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "annotation-removal-by-developer-deny",
+   "tags": [
+    "authorization",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "UNAUTHORIZED_METADATA_CHANGE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: PersistentVolumeClaim demo/patients: user 'dev@example.org' is not an operator but removed privacy.example.org/sensitive (was 'true'); removed privacy.example.org/purpose (was 'medical')\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
+   "timings": {
+    "total_ms": 0.0135
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "annotation-removal-by-developer-deny",
+   "tags": [
+    "authorization",
+    "update"
+   ],
+   "step": 1,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "UNAUTHORIZED_METADATA_CHANGE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: PersistentVolumeClaim demo/patients: user 'dev@example.org' is not an operator but changed privacy.example.org/purpose from 'medical' to 'advertising'\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
+   "timings": {
+    "total_ms": 0.0114
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "annotation-removal-by-operator-allow",
+   "tags": [
+    "authorization",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0009,
+    "analysis_ms": 0.021,
+    "total_ms": 0.0303
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "annotation-removal-by-operator-allow",
+   "tags": [
+    "authorization",
+    "update"
+   ],
+   "step": 1,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "Service/ads",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0008,
+    "analysis_ms": 0.0273,
+    "total_ms": 0.0377
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "developer-forges-service-purpose-deny",
+   "tags": [
+    "authorization",
+    "direct"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Service/portal",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "UNAUTHORIZED_METADATA_CHANGE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: Service demo/portal: user 'dev@example.org' is not an operator but added privacy.example.org/purpose='medical'\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
+   "timings": {
+    "total_ms": 0.0103
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "request-body-exposure-deny",
+   "tags": [
+    "mismatch",
+    "request-body",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/db",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/analytics",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/analytics"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/analytics (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[depends on]--> Service demo/analytics\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/analytics.",
+   "timings": {
+    "api_read_ms": 0.001,
+    "analysis_ms": 0.0705,
+    "total_ms": 0.0824
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "omitted-dependency-known-miss",
+   "tags": [
+    "omitted-dependency",
+    "known-limitation"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "operator",
+   "resource": "Service/ads",
+   "expect": "allow",
+   "truth": "deny",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": "undeclared dependency backend -> db is invisible to a declaration-based graph (proposal section 5)",
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0008,
+    "analysis_ms": 0.0466,
+    "total_ms": 0.057
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "service-first-then-workload-deny",
+   "tags": [
+    "mismatch",
+    "direct",
+    "ordering"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/db",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/ads",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/ads"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
+   "timings": {
+    "api_read_ms": 0.0008,
+    "analysis_ms": 0.0434,
+    "total_ms": 0.052
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "selector-change-deny",
+   "tags": [
+    "mismatch",
+    "direct",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Service/ads",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/ads",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/ads"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
+   "timings": {
+    "api_read_ms": 0.0008,
+    "analysis_ms": 0.0625,
+    "total_ms": 0.0719
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "generated-pod-annotation-mismatch",
+   "tags": [
+    "generated-pod",
+    "metadata-validation"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Pod/backend-6d9f7b8c5-x2x9z",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "GENERATED_POD_ANNOTATION_MISMATCH"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nGENERATED_POD_ANNOTATION_MISMATCH: Pod demo/backend-6d9f7b8c5-x2x9z: Pod is owned by Deployment demo/backend but its depends-on [] differs from the template's [('demo', 'db')]\n  fix: Generated Pods must carry the Deployment template's depends-on annotation unchanged.",
+   "timings": {
+    "api_read_ms": 0.0009,
+    "analysis_ms": 0.0515,
+    "total_ms": 0.0634
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "generated-pod-annotation-mismatch",
+   "tags": [
+    "generated-pod",
+    "metadata-validation"
+   ],
+   "step": 1,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Pod/backend-6d9f7b8c5-x2x9z",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0008,
+    "analysis_ms": 0.0387,
+    "total_ms": 0.0509
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "concurrent-updates-race",
+   "tags": [
+    "concurrency",
+    "known-limitation"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/mid",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0013,
+    "analysis_ms": 0.0751,
+    "total_ms": 0.0888
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "concurrent-updates-race",
+   "tags": [
+    "concurrency",
+    "known-limitation"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0011,
+    "analysis_ms": 1.0383,
+    "total_ms": 1.0518
+   }
+  },
+  {
+   "kind": "race-audit",
+   "scenario": "concurrent-updates-race",
+   "tags": [
+    "concurrency",
+    "known-limitation"
+   ],
+   "step": 0,
+   "analyzer": "full",
+   "expect_violations": 1,
+   "got_violations": 1,
+   "ok": true
+  }
+ ],
+ "baseline": [
+  {
+   "kind": "decision",
+   "scenario": "direct-match-allow",
+   "tags": [
+    "match",
+    "direct"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0009,
+    "analysis_ms": 0.0411,
+    "total_ms": 0.055
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "direct-mismatch-deny",
+   "tags": [
+    "mismatch",
+    "direct"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "Service/ads",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": true,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/ads",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/ads"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
+   "timings": {
+    "api_read_ms": 0.0012,
+    "analysis_ms": 0.074,
+    "total_ms": 0.0901
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "case-sensitive-purpose-deny",
+   "tags": [
+    "mismatch",
+    "direct",
+    "exact-match"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/portal",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/portal"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/portal (type NodePort, purpose \"Medical\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: \"medical\" != \"Medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/portal.",
+   "timings": {
+    "api_read_ms": 0.0012,
+    "analysis_ms": 0.0675,
+    "total_ms": 0.0835
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "missing-endpoint-purpose-deny",
+   "tags": [
+    "missing-metadata",
+    "direct"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Service/portal",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "MISSING_ENDPOINT_PURPOSE"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/portal",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/portal"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISSING_ENDPOINT_PURPOSE: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose <none>)\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: the endpoint declares no purpose, source requires \"medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/portal.",
+   "timings": {
+    "api_read_ms": 0.0007,
+    "analysis_ms": 0.0554,
+    "total_ms": 0.0649
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "private-access-allow",
+   "tags": [
+    "private",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Service/db",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0007,
+    "analysis_ms": 0.0322,
+    "total_ms": 0.0408
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "private-access-allow",
+   "tags": [
+    "private",
+    "multi-hop"
+   ],
+   "step": 1,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0009,
+    "analysis_ms": 0.0387,
+    "total_ms": 0.0514
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "multihop-match-allow",
+   "tags": [
+    "match",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0008,
+    "analysis_ms": 0.0461,
+    "total_ms": 0.0573
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "multihop-mismatch-deny",
+   "tags": [
+    "mismatch",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "allow",
+   "ok": false,
+   "codes_ok": false,
+   "violations_ok": false,
+   "path_ok": false,
+   "message_ok": false,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0011,
+    "analysis_ms": 0.046,
+    "total_ms": 0.0576
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "late-dependency-update-deny",
+   "tags": [
+    "mismatch",
+    "multi-hop",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "allow",
+   "ok": false,
+   "codes_ok": false,
+   "violations_ok": false,
+   "path_ok": false,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0011,
+    "analysis_ms": 0.0471,
+    "total_ms": 0.0586
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "cycle-match-allow",
+   "tags": [
+    "match",
+    "cycle"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0012,
+    "analysis_ms": 0.0683,
+    "total_ms": 0.0815
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "cycle-mismatch-deny",
+   "tags": [
+    "mismatch",
+    "cycle",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "allow",
+   "ok": false,
+   "codes_ok": false,
+   "violations_ok": false,
+   "path_ok": false,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0011,
+    "analysis_ms": 0.0663,
+    "total_ms": 0.0777
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "sensitive-without-purpose-deny",
+   "tags": [
+    "missing-metadata",
+    "pvc-validation"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "MISSING_PURPOSE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISSING_PURPOSE: PersistentVolumeClaim demo/patients: a sensitive PVC must declare exactly one non-empty privacy.example.org/purpose\n  fix: Ask an operator to add a single purpose to the PVC.",
+   "timings": {
+    "total_ms": 0.0124
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "multiple-purposes-deny",
+   "tags": [
+    "pvc-validation",
+    "exact-match"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "INVALID_PURPOSE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nINVALID_PURPOSE: PersistentVolumeClaim demo/patients: privacy.example.org/purpose must name exactly one purpose, got a list: 'medical,billing'\n  fix: Use one purpose token such as `medical`; matching is case-sensitive.",
+   "timings": {
+    "total_ms": 0.0113
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "invalid-sensitive-value-deny",
+   "tags": [
+    "pvc-validation"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "INVALID_SENSITIVE_ANNOTATION"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nINVALID_SENSITIVE_ANNOTATION: PersistentVolumeClaim demo/patients: privacy.example.org/sensitive must be exactly \"true\" or \"false\" (got 'yes'); quote the value in YAML\n  fix: Set the annotation to exactly \"true\" or \"false\".",
+   "timings": {
+    "total_ms": 0.012
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "multi-source-conflict-deny",
+   "tags": [
+    "mismatch",
+    "multi-source",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "allow",
+   "ok": false,
+   "codes_ok": false,
+   "violations_ok": false,
+   "path_ok": false,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0013,
+    "analysis_ms": 0.0698,
+    "total_ms": 0.0815
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "multi-source-match-allow",
+   "tags": [
+    "match",
+    "multi-source",
+    "multi-hop"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "Service/portal",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0012,
+    "analysis_ms": 0.0716,
+    "total_ms": 0.0831
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "non-sensitive-allow",
+   "tags": [
+    "non-sensitive"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Service/web",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0008,
+    "analysis_ms": 0.0293,
+    "total_ms": 0.0369
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "unresolved-service-deny",
+   "tags": [
+    "unresolved-reference"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "allow",
+   "ok": false,
+   "codes_ok": false,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0073,
+    "total_ms": 0.0169
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "unresolved-pvc-deny",
+   "tags": [
+    "unresolved-reference"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/db",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "UNRESOLVED_PVC"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNRESOLVED_PVC: Deployment demo/db: mounts PersistentVolumeClaim demo/missing, which does not exist (create the PVC first)\n  fix: Create the referenced PVC first.",
+   "timings": {
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0108,
+    "total_ms": 0.018
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "cross-namespace-deny",
+   "tags": [
+    "unresolved-reference",
+    "out-of-scope"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "allow",
+   "ok": false,
+   "codes_ok": false,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0066,
+    "total_ms": 0.0159
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "malformed-dependency-deny",
+   "tags": [
+    "metadata-validation"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "MALFORMED_DEPENDENCY"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMALFORMED_DEPENDENCY: Deployment demo/backend: privacy.example.org/depends-on has an empty entry in 'demo/db,,demo/cache'; use a list like \"ns/service,ns/other\"\n  fix: Use a comma-separated list of namespace/service names.",
+   "timings": {
+    "total_ms": 0.0121
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "malformed-dependency-deny",
+   "tags": [
+    "metadata-validation"
+   ],
+   "step": 1,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "MISPLACED_DEPENDENCY"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISPLACED_DEPENDENCY: Deployment demo/backend: privacy.example.org/depends-on is set on the Deployment's own metadata, which is not copied to Pods; move it to spec.template.metadata.annotations\n  fix: Put depends-on under spec.template.metadata.annotations.",
+   "timings": {
+    "total_ms": 0.0074
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "purpose-update-by-operator-deny",
+   "tags": [
+    "mismatch",
+    "direct",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/portal",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/portal"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"advertising\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose \"medical\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: \"advertising\" != \"medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"advertising\" on Service demo/portal.",
+   "timings": {
+    "api_read_ms": 0.0008,
+    "analysis_ms": 0.0595,
+    "total_ms": 0.071
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "annotation-removal-by-developer-deny",
+   "tags": [
+    "authorization",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "UNAUTHORIZED_METADATA_CHANGE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: PersistentVolumeClaim demo/patients: user 'dev@example.org' is not an operator but removed privacy.example.org/sensitive (was 'true'); removed privacy.example.org/purpose (was 'medical')\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
+   "timings": {
+    "total_ms": 0.0098
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "annotation-removal-by-developer-deny",
+   "tags": [
+    "authorization",
+    "update"
+   ],
+   "step": 1,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "UNAUTHORIZED_METADATA_CHANGE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: PersistentVolumeClaim demo/patients: user 'dev@example.org' is not an operator but changed privacy.example.org/purpose from 'medical' to 'advertising'\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
+   "timings": {
+    "total_ms": 0.0093
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "annotation-removal-by-operator-allow",
+   "tags": [
+    "authorization",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "PersistentVolumeClaim/patients",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0007,
+    "analysis_ms": 0.0185,
+    "total_ms": 0.0273
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "annotation-removal-by-operator-allow",
+   "tags": [
+    "authorization",
+    "update"
+   ],
+   "step": 1,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "Service/ads",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0007,
+    "analysis_ms": 0.0257,
+    "total_ms": 0.0365
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "developer-forges-service-purpose-deny",
+   "tags": [
+    "authorization",
+    "direct"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Service/portal",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [
+    "UNAUTHORIZED_METADATA_CHANGE"
+   ],
+   "violations": [],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: Service demo/portal: user 'dev@example.org' is not an operator but added privacy.example.org/purpose='medical'\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
+   "timings": {
+    "total_ms": 0.0103
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "request-body-exposure-deny",
+   "tags": [
+    "mismatch",
+    "request-body",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/db",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "allow",
+   "ok": false,
+   "codes_ok": false,
+   "violations_ok": false,
+   "path_ok": false,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0011,
+    "analysis_ms": 0.0375,
+    "total_ms": 0.0491
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "omitted-dependency-known-miss",
+   "tags": [
+    "omitted-dependency",
+    "known-limitation"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "operator",
+   "resource": "Service/ads",
+   "expect": "allow",
+   "truth": "deny",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": "undeclared dependency backend -> db is invisible to a declaration-based graph (proposal section 5)",
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0009,
+    "analysis_ms": 0.0441,
+    "total_ms": 0.054
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "service-first-then-workload-deny",
+   "tags": [
+    "mismatch",
+    "direct",
+    "ordering"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/db",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/ads",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/ads"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
+   "timings": {
+    "api_read_ms": 0.0007,
+    "analysis_ms": 0.0431,
+    "total_ms": 0.0511
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "selector-change-deny",
+   "tags": [
+    "mismatch",
+    "direct",
+    "update"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Service/ads",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "deny",
+   "ok": true,
+   "codes_ok": true,
+   "violations_ok": true,
+   "path_ok": true,
+   "message_ok": null,
+   "message_complete": true,
+   "known_limitation": null,
+   "codes": [
+    "PURPOSE_MISMATCH"
+   ],
+   "violations": [
+    {
+     "source": "pvc/patients",
+     "endpoint": "svc/ads",
+     "path": [
+      "pvc/patients",
+      "deploy/db",
+      "svc/ads"
+     ]
+    }
+   ],
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
+   "timings": {
+    "api_read_ms": 0.0009,
+    "analysis_ms": 0.061,
+    "total_ms": 0.0702
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "generated-pod-annotation-mismatch",
+   "tags": [
+    "generated-pod",
+    "metadata-validation"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Pod/backend-6d9f7b8c5-x2x9z",
+   "expect": "deny",
+   "truth": "deny",
+   "got": "allow",
+   "ok": false,
+   "codes_ok": false,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0008,
+    "analysis_ms": 0.0302,
+    "total_ms": 0.0386
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "generated-pod-annotation-mismatch",
+   "tags": [
+    "generated-pod",
+    "metadata-validation"
+   ],
+   "step": 1,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Pod/backend-6d9f7b8c5-x2x9z",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.001,
+    "analysis_ms": 0.0327,
+    "total_ms": 0.0435
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "concurrent-updates-race",
+   "tags": [
+    "concurrency",
+    "known-limitation"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/mid",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0013,
+    "analysis_ms": 0.0673,
+    "total_ms": 0.0813
+   }
+  },
+  {
+   "kind": "decision",
+   "scenario": "concurrent-updates-race",
+   "tags": [
+    "concurrency",
+    "known-limitation"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "actor": "developer",
+   "resource": "Deployment/backend",
+   "expect": "allow",
+   "truth": "allow",
+   "got": "allow",
+   "ok": true,
+   "codes_ok": null,
+   "violations_ok": null,
+   "path_ok": null,
+   "message_ok": null,
+   "message_complete": null,
+   "known_limitation": null,
+   "codes": [],
+   "violations": [],
+   "message": "",
+   "timings": {
+    "api_read_ms": 0.0013,
+    "analysis_ms": 0.064,
+    "total_ms": 0.0764
+   }
+  },
+  {
+   "kind": "race-audit",
+   "scenario": "concurrent-updates-race",
+   "tags": [
+    "concurrency",
+    "known-limitation"
+   ],
+   "step": 0,
+   "analyzer": "baseline",
+   "expect_violations": 1,
+   "got_violations": 0,
+   "ok": false
+  }
+ ]
+}

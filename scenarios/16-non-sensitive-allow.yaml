@@ -1,0 +1,11 @@
+name: non-sensitive-allow
+description: Applications without sensitive PVCs (absent or explicit "false") may be exposed freely.
+tags: [non-sensitive]
+setup:
+  - pvc: {name: logs}
+  - pvc: {name: scratch, sensitive: false}
+  - deploy: {name: web, pvcs: [logs, scratch]}
+steps:
+  - actor: developer
+    apply: {svc: {name: web, type: LoadBalancer, selects: web}}
+    expect: allow

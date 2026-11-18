@@ -1,0 +1,20 @@
+name: concurrent-updates-race
+description: Each of two simultaneous updates is safe alone; both see the same snapshot and pass, yet together they create a path. The audit finds it (documented limitation).
+tags: [concurrency, known-limitation]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+  - svc: {name: dbs, selects: db}
+  - deploy: {name: mid}
+  - svc: {name: mid, selects: mid}
+  - deploy: {name: backend}
+  - svc: {name: portal, type: LoadBalancer, selects: backend, purpose: advertising}
+steps:
+  - race:
+      - actor: developer
+        apply: {deploy: {name: mid, depends_on: [dbs]}}
+        expect: allow
+      - actor: developer
+        apply: {deploy: {name: backend, depends_on: [mid]}}
+        expect: allow
+    expect_audit_violations: 1

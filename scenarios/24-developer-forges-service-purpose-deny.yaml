@@ -1,0 +1,11 @@
+name: developer-forges-service-purpose-deny
+description: A developer cannot make a public Service "match" by writing the purpose annotation themselves.
+tags: [authorization, direct]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+steps:
+  - actor: developer
+    apply: {svc: {name: portal, type: LoadBalancer, selects: db, purpose: medical}}
+    expect: deny
+    codes: [UNAUTHORIZED_METADATA_CHANGE]

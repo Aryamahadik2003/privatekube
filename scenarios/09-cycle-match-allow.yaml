@@ -1,0 +1,13 @@
+name: cycle-match-allow
+description: Workloads a and b depend on each other's Services (a cycle); BFS terminates and the match is allowed.
+tags: [match, cycle]
+setup:
+  - svc: {name: a, selects: a}
+  - svc: {name: b, selects: b}
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: a, pvcs: [patients], depends_on: [b]}
+  - deploy: {name: b, depends_on: [a]}
+steps:
+  - actor: operator
+    apply: {svc: {name: portal, type: LoadBalancer, selects: b, purpose: medical}}
+    expect: allow

@@ -1,0 +1,14 @@
+# Transitive violation: patients -> db -> Service db -> backend -> Service ads.
+# Rejected with the full path even though no single hop looks wrong.
+apiVersion: v1
+kind: Service
+metadata:
+  name: ads
+  namespace: demo
+  annotations:
+    privacy.example.org/purpose: "advertising"
+spec:
+  type: LoadBalancer
+  selector: {app: backend}
+  ports:
+    - {port: 80, targetPort: 8080}

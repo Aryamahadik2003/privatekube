@@ -1,0 +1,18 @@
+name: multihop-mismatch-deny
+description: The proposal's headline case - the mismatch is only visible transitively, 4 hops away.
+tags: [mismatch, multi-hop]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+  - svc: {name: db, selects: db}
+  - svc: {name: ads, type: LoadBalancer, selects: backend, purpose: advertising}
+steps:
+  - actor: developer
+    apply: {deploy: {name: backend, depends_on: [db]}}
+    expect: deny
+    codes: [PURPOSE_MISMATCH]
+    violations:
+      - source: pvc/patients
+        endpoint: svc/ads
+        path: [pvc/patients, deploy/db, svc/db, deploy/backend, svc/ads]
+    message_contains: [medical, advertising, backend]

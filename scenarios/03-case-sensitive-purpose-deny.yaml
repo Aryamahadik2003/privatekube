@@ -1,0 +1,13 @@
+name: case-sensitive-purpose-deny
+description: Purpose matching is exact and case-sensitive ("Medical" != "medical").
+tags: [mismatch, direct, exact-match]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+steps:
+  - actor: operator
+    apply: {svc: {name: portal, type: NodePort, selects: db, purpose: Medical}}
+    expect: deny
+    codes: [PURPOSE_MISMATCH]
+    violations:
+      - {source: pvc/patients, endpoint: svc/portal, path: [pvc/patients, deploy/db, svc/portal]}

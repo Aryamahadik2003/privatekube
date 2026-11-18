@@ -1,0 +1,12 @@
+name: multihop-match-allow
+description: PVC -> db -> db Service -> backend -> public Service, purposes match across 4 hops.
+tags: [match, multi-hop]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+  - svc: {name: db, selects: db}
+  - svc: {name: portal, type: LoadBalancer, selects: backend, purpose: medical}
+steps:
+  - actor: developer
+    apply: {deploy: {name: backend, depends_on: [db]}}
+    expect: allow

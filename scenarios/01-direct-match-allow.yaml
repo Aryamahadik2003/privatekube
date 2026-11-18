@@ -1,0 +1,10 @@
+name: direct-match-allow
+description: Sensitive PVC -> db Deployment -> public Service declared for the SAME purpose is admitted.
+tags: [match, direct]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+steps:
+  - actor: operator
+    apply: {svc: {name: portal, type: LoadBalancer, selects: db, purpose: medical}}
+    expect: allow

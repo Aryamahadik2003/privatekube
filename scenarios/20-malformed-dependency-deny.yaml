@@ -1,0 +1,17 @@
+name: malformed-dependency-deny
+description: Malformed or misplaced depends-on annotations are rejected, never silently dropped.
+tags: [metadata-validation]
+setup:
+  - svc: {name: db, selects: db}
+steps:
+  - actor: developer
+    apply: {deploy: {name: backend, depends_on_raw: "demo/db,,demo/cache"}}
+    expect: deny
+    codes: [MALFORMED_DEPENDENCY]
+  - actor: developer
+    apply:
+      deploy:
+        name: backend
+        meta_annotations: {privacy.example.org/depends-on: demo/db}
+    expect: deny
+    codes: [MISPLACED_DEPENDENCY]

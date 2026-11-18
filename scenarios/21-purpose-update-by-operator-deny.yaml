@@ -1,0 +1,14 @@
+name: purpose-update-by-operator-deny
+description: Even an operator cannot change a purpose into a mismatch; subsequent changes are re-evaluated.
+tags: [mismatch, direct, update]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+  - svc: {name: portal, type: LoadBalancer, selects: db, purpose: medical}
+steps:
+  - actor: operator
+    apply: {pvc: {name: patients, sensitive: true, purpose: advertising}}
+    expect: deny
+    codes: [PURPOSE_MISMATCH]
+    violations:
+      - {source: pvc/patients, endpoint: svc/portal, path: [pvc/patients, deploy/db, svc/portal]}

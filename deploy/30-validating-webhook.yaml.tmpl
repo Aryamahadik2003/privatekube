@@ -1,0 +1,38 @@
+# Rendered by scripts/gen_certs.sh (replaces __CA_BUNDLE__ with the base64 CA certificate).
+#
+# Narrowly scoped on purpose (proposal section 4):
+#   * only CREATE/UPDATE of the four modelled kinds (no subresources such as pods/status)
+#   * only namespaces that opt in with the label privacy.example.org/enforce=true
+#   * failurePolicy Fail + a short timeout: if analysis fails the request is rejected
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: privacy-policy-firewall
+webhooks:
+  - name: firewall.privacy.example.org
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Fail
+    timeoutSeconds: 5
+    matchPolicy: Equivalent
+    namespaceSelector:
+      matchLabels:
+        privacy.example.org/enforce: "true"
+    rules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["persistentvolumeclaims", "pods", "services"]
+        scope: Namespaced
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments"]
+        scope: Namespaced
+    clientConfig:
+      service:
+        name: pfw-webhook
+        namespace: privacy-firewall
+        path: /validate
+        port: 443
+      caBundle: __CA_BUNDLE__

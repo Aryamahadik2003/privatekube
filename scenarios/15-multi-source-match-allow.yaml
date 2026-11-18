@@ -1,0 +1,15 @@
+name: multi-source-match-allow
+description: Two sensitive sources with the same purpose converge on one public Service.
+tags: [match, multi-source, multi-hop]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - pvc: {name: labs, sensitive: true, purpose: medical}
+  - deploy: {name: db1, pvcs: [patients]}
+  - deploy: {name: db2, pvcs: [labs]}
+  - svc: {name: db1, selects: db1}
+  - svc: {name: db2, selects: db2}
+  - deploy: {name: backend, depends_on: [db1, db2]}
+steps:
+  - actor: operator
+    apply: {svc: {name: portal, type: LoadBalancer, selects: backend, purpose: medical}}
+    expect: allow

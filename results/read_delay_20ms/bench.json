@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "grid": "single",
+    "warmup": 5,
+    "measured": 30,
+    "runs": 1,
+    "transport": "inproc",
+    "read_delay_ms": 20.0
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "cpu_count": 10
+  },
+  "rows": [
+    {
+      "n_services": 100,
+      "density": 2,
+      "path_len": 5,
+      "sources": 1,
+      "objects": 201,
+      "allow_only": {
+        "n": 30,
+        "mean_ms": 0.021,
+        "p50_ms": 0.0205,
+        "p95_ms": 0.0237,
+        "max_ms": 0.0259,
+        "per_run_p95_ms": [
+          0.0237
+        ]
+      },
+      "full": {
+        "n": 30,
+        "mean_ms": 29.5135,
+        "p50_ms": 29.6664,
+        "p95_ms": 34.6783,
+        "max_ms": 38.9978,
+        "per_run_p95_ms": [
+          34.6783
+        ]
+      },
+      "overhead_p95_ms": 34.6546,
+      "overhead_p50_ms": 29.6459
+    }
+  ],
+  "note": "No-webhook condition and real API-server read time need a Kind cluster (not measured here)."
+}

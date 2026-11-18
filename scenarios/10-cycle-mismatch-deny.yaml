@@ -1,0 +1,18 @@
+name: cycle-mismatch-deny
+description: Same cycle, but the public Service has a different purpose; the violation is found despite the cycle.
+tags: [mismatch, cycle, multi-hop]
+setup:
+  - svc: {name: a, selects: a}
+  - svc: {name: b, selects: b}
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: a, pvcs: [patients], depends_on: [b]}
+  - deploy: {name: b, depends_on: [a]}
+steps:
+  - actor: operator
+    apply: {svc: {name: portal, type: LoadBalancer, selects: b, purpose: advertising}}
+    expect: deny
+    codes: [PURPOSE_MISMATCH]
+    violations:
+      - source: pvc/patients
+        endpoint: svc/portal
+        path: [pvc/patients, deploy/a, svc/a, deploy/b, svc/portal]

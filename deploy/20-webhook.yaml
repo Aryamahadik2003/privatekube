@@ -1,0 +1,65 @@
+# Webhook server. TLS material comes from the Secret `pfw-webhook-tls`
+# (created by scripts/kind_up.sh from scripts/gen_certs.sh output).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pfw-webhook
+  namespace: privacy-firewall
+  labels: {app: pfw-webhook}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: pfw-webhook}
+  template:
+    metadata:
+      labels: {app: pfw-webhook}
+    spec:
+      serviceAccountName: pfw-webhook
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: webhook
+          image: privacyfw:dev
+          imagePullPolicy: IfNotPresent
+          args:
+            - serve
+            - --host=0.0.0.0
+            - --port=8443
+            - --tls-cert=/tls/tls.crt
+            - --tls-key=/tls/tls.key
+          env:
+            - {name: PFW_OPERATOR_GROUPS, value: "privacy-operators"}
+            - {name: PFW_MODE, value: "enforce"}
+            - {name: PFW_API_TIMEOUT, value: "2.0"}
+          ports:
+            - {name: https, containerPort: 8443}
+          readinessProbe:
+            httpGet: {path: /healthz, port: https, scheme: HTTPS}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /healthz, port: https, scheme: HTTPS}
+            periodSeconds: 10
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 192Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tls, mountPath: /tls, readOnly: true}
+      volumes:
+        - name: tls
+          secret: {secretName: pfw-webhook-tls}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pfw-webhook
+  namespace: privacy-firewall
+spec:
+  selector: {app: pfw-webhook}
+  ports:
+    - {name: https, port: 443, targetPort: https}

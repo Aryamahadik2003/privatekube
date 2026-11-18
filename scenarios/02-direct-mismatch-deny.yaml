@@ -1,0 +1,14 @@
+name: direct-mismatch-deny
+description: The same shape, but the public Service is declared for a different purpose.
+tags: [mismatch, direct]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+steps:
+  - actor: operator
+    apply: {svc: {name: ads, type: LoadBalancer, selects: db, purpose: advertising}}
+    expect: deny
+    codes: [PURPOSE_MISMATCH]
+    violations:
+      - {source: pvc/patients, endpoint: svc/ads, path: [pvc/patients, deploy/db, svc/ads]}
+    message_contains: [medical, advertising, patients, ads]

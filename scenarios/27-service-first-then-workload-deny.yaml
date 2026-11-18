@@ -1,0 +1,13 @@
+name: service-first-then-workload-deny
+description: A public Service may select no Pods at first; creating the matching workload later is what gets evaluated.
+tags: [mismatch, direct, ordering]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - svc: {name: ads, type: LoadBalancer, selects: db, purpose: advertising}
+steps:
+  - actor: developer
+    apply: {deploy: {name: db, pvcs: [patients]}}
+    expect: deny
+    codes: [PURPOSE_MISMATCH]
+    violations:
+      - {source: pvc/patients, endpoint: svc/ads, path: [pvc/patients, deploy/db, svc/ads]}

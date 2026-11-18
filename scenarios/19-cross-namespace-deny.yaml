@@ -1,0 +1,8 @@
+name: cross-namespace-deny
+description: Cross-namespace dependencies are out of scope and are rejected rather than silently ignored.
+tags: [unresolved-reference, out-of-scope]
+steps:
+  - actor: developer
+    apply: {deploy: {name: backend, depends_on_raw: "other/db"}}
+    expect: deny
+    codes: [CROSS_NAMESPACE_REFERENCE]

@@ -1,0 +1,13 @@
+# Public endpoint, operator-approved for the SAME purpose as the data it can reach.
+apiVersion: v1
+kind: Service
+metadata:
+  name: portal
+  namespace: demo
+  annotations:
+    privacy.example.org/purpose: "medical"
+spec:
+  type: LoadBalancer
+  selector: {app: backend}
+  ports:
+    - {port: 80, targetPort: 8080}

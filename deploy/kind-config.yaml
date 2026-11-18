@@ -1,0 +1,5 @@
+# Single-node Kind cluster: enough for the demo and light on a laptop.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane

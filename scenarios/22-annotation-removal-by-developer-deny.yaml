@@ -1,0 +1,14 @@
+name: annotation-removal-by-developer-deny
+description: A developer cannot remove or rewrite sensitivity/purpose (old vs new annotations are compared).
+tags: [authorization, update]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+steps:
+  - actor: developer
+    apply: {pvc: {name: patients}}
+    expect: deny
+    codes: [UNAUTHORIZED_METADATA_CHANGE]
+  - actor: developer
+    apply: {pvc: {name: patients, sensitive: true, purpose: advertising}}
+    expect: deny
+    codes: [UNAUTHORIZED_METADATA_CHANGE]

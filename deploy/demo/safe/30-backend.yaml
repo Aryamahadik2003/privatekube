@@ -1,0 +1,19 @@
+# The only privacy metadata a developer writes: the dependency declaration.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: backend}
+  template:
+    metadata:
+      labels: {app: backend}
+      annotations:
+        privacy.example.org/depends-on: "demo/db"
+    spec:
+      containers:
+        - name: backend
+          image: registry.k8s.io/pause:3.9

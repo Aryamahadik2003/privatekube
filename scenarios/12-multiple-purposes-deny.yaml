@@ -1,0 +1,8 @@
+name: multiple-purposes-deny
+description: A PVC may carry exactly one purpose; a list is rejected.
+tags: [pvc-validation, exact-match]
+steps:
+  - actor: operator
+    apply: {pvc: {name: patients, sensitive: true, purpose: "medical,billing"}}
+    expect: deny
+    codes: [INVALID_PURPOSE]

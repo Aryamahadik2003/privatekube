@@ -1,0 +1,14 @@
+name: omitted-dependency-known-miss
+description: backend really calls the db but never declared it. The graph cannot know, so the firewall admits it (documented limitation).
+tags: [omitted-dependency, known-limitation]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+  - svc: {name: db, selects: db}
+  - deploy: {name: backend}
+steps:
+  - actor: operator
+    apply: {svc: {name: ads, type: LoadBalancer, selects: backend, purpose: advertising}}
+    expect: allow
+    truth: deny
+    known_limitation: "undeclared dependency backend -> db is invisible to a declaration-based graph (proposal section 5)"

@@ -1,0 +1,13 @@
+name: annotation-removal-by-operator-allow
+description: An operator may downgrade a PVC; afterwards the former flow is no longer restricted.
+tags: [authorization, update]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+steps:
+  - actor: operator
+    apply: {pvc: {name: patients}}
+    expect: allow
+  - actor: operator
+    apply: {svc: {name: ads, type: LoadBalancer, selects: db, purpose: advertising}}
+    expect: allow

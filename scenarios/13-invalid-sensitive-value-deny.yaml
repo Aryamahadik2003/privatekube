@@ -1,0 +1,8 @@
+name: invalid-sensitive-value-deny
+description: sensitive must be exactly "true" or "false"; anything else fails closed.
+tags: [pvc-validation]
+steps:
+  - actor: operator
+    apply: {pvc: {name: patients, sensitive: "yes", purpose: medical}}
+    expect: deny
+    codes: [INVALID_SENSITIVE_ANNOTATION]

@@ -1,0 +1,14 @@
+# Operator-approved: sensitive medical records.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: patients
+  namespace: demo
+  annotations:
+    privacy.example.org/sensitive: "true"
+    privacy.example.org/purpose: "medical"
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi

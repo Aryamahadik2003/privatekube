@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: db}
+  template:
+    metadata:
+      labels: {app: db}
+    spec:
+      containers:
+        - name: db
+          image: registry.k8s.io/pause:3.9
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: patients
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: demo
+spec:
+  type: ClusterIP
+  selector: {app: db}
+  ports:
+    - {port: 5432, targetPort: 5432}

@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "privacy-policy-firewall"
+version = "0.1.0"
+description = "Purpose-based data-flow enforcement for Kubernetes at admission time (DS 593 project)."
+readme = "README.md"
+requires-python = ">=3.10"
+# The webhook runtime path is stdlib-only. PyYAML is needed for the CLI/eval harness
+# (manifest + scenario loading) and is tiny.
+dependencies = ["PyYAML>=6.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+pfw = "privacyfw.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["UP007", "UP045"]

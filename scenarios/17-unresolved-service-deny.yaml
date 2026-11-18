@@ -1,0 +1,8 @@
+name: unresolved-service-deny
+description: depends-on must reference a Service that already exists.
+tags: [unresolved-reference]
+steps:
+  - actor: developer
+    apply: {deploy: {name: backend, depends_on: [ghost]}}
+    expect: deny
+    codes: [UNRESOLVED_SERVICE]

@@ -1,0 +1,13 @@
+name: missing-endpoint-purpose-deny
+description: A developer exposes the db through a public Service that declares no purpose at all.
+tags: [missing-metadata, direct]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+steps:
+  - actor: developer
+    apply: {svc: {name: portal, type: LoadBalancer, selects: db}}
+    expect: deny
+    codes: [MISSING_ENDPOINT_PURPOSE]
+    violations:
+      - {source: pvc/patients, endpoint: svc/portal, path: [pvc/patients, deploy/db, svc/portal]}

@@ -1,0 +1,13 @@
+name: private-access-allow
+description: Sensitive data flows only through ClusterIP Services - nothing public, nothing to enforce.
+tags: [private, multi-hop]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+steps:
+  - actor: developer
+    apply: {svc: {name: db, selects: db}}
+    expect: allow
+  - actor: developer
+    apply: {deploy: {name: backend, depends_on: [db]}}
+    expect: allow

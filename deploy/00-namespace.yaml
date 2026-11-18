@@ -1,0 +1,6 @@
+# Namespace for the webhook itself. It is deliberately NOT labelled for enforcement, so the
+# webhook can never block its own Pods (no admission deadlock).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: privacy-firewall

@@ -1,0 +1,279 @@
+{
+  "settings": {
+    "grid": "ofat",
+    "warmup": 5,
+    "measured": 30,
+    "runs": 1,
+    "transport": "inproc",
+    "read_delay_ms": 0.0
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "cpu_count": 10
+  },
+  "rows": [
+    {
+      "n_services": 10,
+      "density": 2,
+      "path_len": 5,
+      "sources": 1,
+      "objects": 21,
+      "allow_only": {
+        "n": 30,
+        "mean_ms": 0.0286,
+        "p50_ms": 0.0284,
+        "p95_ms": 0.03,
+        "max_ms": 0.0305,
+        "per_run_p95_ms": [
+          0.03
+        ]
+      },
+      "full": {
+        "n": 30,
+        "mean_ms": 0.419,
+        "p50_ms": 0.4098,
+        "p95_ms": 0.6032,
+        "max_ms": 0.7342,
+        "per_run_p95_ms": [
+          0.6032
+        ]
+      },
+      "overhead_p95_ms": 0.5732,
+      "overhead_p50_ms": 0.3814
+    },
+    {
+      "n_services": 50,
+      "density": 2,
+      "path_len": 5,
+      "sources": 1,
+      "objects": 101,
+      "allow_only": {
+        "n": 30,
+        "mean_ms": 0.039,
+        "p50_ms": 0.0291,
+        "p95_ms": 0.087,
+        "max_ms": 0.1157,
+        "per_run_p95_ms": [
+          0.087
+        ]
+      },
+      "full": {
+        "n": 30,
+        "mean_ms": 1.8834,
+        "p50_ms": 1.9208,
+        "p95_ms": 2.3511,
+        "max_ms": 2.4828,
+        "per_run_p95_ms": [
+          2.3511
+        ]
+      },
+      "overhead_p95_ms": 2.2641,
+      "overhead_p50_ms": 1.8917
+    },
+    {
+      "n_services": 100,
+      "density": 2,
+      "path_len": 5,
+      "sources": 1,
+      "objects": 201,
+      "allow_only": {
+        "n": 30,
+        "mean_ms": 0.0302,
+        "p50_ms": 0.0212,
+        "p95_ms": 0.0512,
+        "max_ms": 0.1688,
+        "per_run_p95_ms": [
+          0.0512
+        ]
+      },
+      "full": {
+        "n": 30,
+        "mean_ms": 3.4606,
+        "p50_ms": 3.1801,
+        "p95_ms": 4.6152,
+        "max_ms": 7.4719,
+        "per_run_p95_ms": [
+          4.6152
+        ]
+      },
+      "overhead_p95_ms": 4.564,
+      "overhead_p50_ms": 3.1589
+    },
+    {
+      "n_services": 50,
+      "density": 1,
+      "path_len": 5,
+      "sources": 1,
+      "objects": 101,
+      "allow_only": {
+        "n": 30,
+        "mean_ms": 0.0211,
+        "p50_ms": 0.0209,
+        "p95_ms": 0.0221,
+        "max_ms": 0.0225,
+        "per_run_p95_ms": [
+          0.0221
+        ]
+      },
+      "full": {
+        "n": 30,
+        "mean_ms": 1.18,
+        "p50_ms": 1.121,
+        "p95_ms": 1.4565,
+        "max_ms": 1.5514,
+        "per_run_p95_ms": [
+          1.4565
+        ]
+      },
+      "overhead_p95_ms": 1.4344,
+      "overhead_p50_ms": 1.1001
+    },
+    {
+      "n_services": 50,
+      "density": 4,
+      "path_len": 5,
+      "sources": 1,
+      "objects": 101,
+      "allow_only": {
+        "n": 30,
+        "mean_ms": 0.0211,
+        "p50_ms": 0.0211,
+        "p95_ms": 0.0216,
+        "max_ms": 0.022,
+        "per_run_p95_ms": [
+          0.0216
+        ]
+      },
+      "full": {
+        "n": 30,
+        "mean_ms": 2.6115,
+        "p50_ms": 2.2305,
+        "p95_ms": 3.8452,
+        "max_ms": 9.3205,
+        "per_run_p95_ms": [
+          3.8452
+        ]
+      },
+      "overhead_p95_ms": 3.8236,
+      "overhead_p50_ms": 2.2094
+    },
+    {
+      "n_services": 50,
+      "density": 2,
+      "path_len": 3,
+      "sources": 1,
+      "objects": 101,
+      "allow_only": {
+        "n": 30,
+        "mean_ms": 0.0248,
+        "p50_ms": 0.0245,
+        "p95_ms": 0.0263,
+        "max_ms": 0.0281,
+        "per_run_p95_ms": [
+          0.0263
+        ]
+      },
+      "full": {
+        "n": 30,
+        "mean_ms": 2.0053,
+        "p50_ms": 1.856,
+        "p95_ms": 2.4583,
+        "max_ms": 2.4653,
+        "per_run_p95_ms": [
+          2.4583
+        ]
+      },
+      "overhead_p95_ms": 2.432,
+      "overhead_p50_ms": 1.8315
+    },
+    {
+      "n_services": 50,
+      "density": 2,
+      "path_len": 10,
+      "sources": 1,
+      "objects": 101,
+      "allow_only": {
+        "n": 30,
+        "mean_ms": 0.0268,
+        "p50_ms": 0.0248,
+        "p95_ms": 0.0292,
+        "max_ms": 0.0789,
+        "per_run_p95_ms": [
+          0.0292
+        ]
+      },
+      "full": {
+        "n": 30,
+        "mean_ms": 1.8388,
+        "p50_ms": 1.7326,
+        "p95_ms": 2.2759,
+        "max_ms": 2.3625,
+        "per_run_p95_ms": [
+          2.2759
+        ]
+      },
+      "overhead_p95_ms": 2.2467,
+      "overhead_p50_ms": 1.7078
+    },
+    {
+      "n_services": 50,
+      "density": 2,
+      "path_len": 5,
+      "sources": 3,
+      "objects": 103,
+      "allow_only": {
+        "n": 30,
+        "mean_ms": 0.0247,
+        "p50_ms": 0.0245,
+        "p95_ms": 0.0254,
+        "max_ms": 0.0262,
+        "per_run_p95_ms": [
+          0.0254
+        ]
+      },
+      "full": {
+        "n": 30,
+        "mean_ms": 2.6343,
+        "p50_ms": 2.5092,
+        "p95_ms": 3.1405,
+        "max_ms": 3.3991,
+        "per_run_p95_ms": [
+          3.1405
+        ]
+      },
+      "overhead_p95_ms": 3.1151,
+      "overhead_p50_ms": 2.4847
+    },
+    {
+      "n_services": 50,
+      "density": 2,
+      "path_len": 5,
+      "sources": 5,
+      "objects": 105,
+      "allow_only": {
+        "n": 30,
+        "mean_ms": 0.0254,
+        "p50_ms": 0.0251,
+        "p95_ms": 0.0265,
+        "max_ms": 0.0298,
+        "per_run_p95_ms": [
+          0.0265
+        ]
+      },
+      "full": {
+        "n": 30,
+        "mean_ms": 3.7846,
+        "p50_ms": 3.3723,
+        "p95_ms": 6.4238,
+        "max_ms": 9.4771,
+        "per_run_p95_ms": [
+          6.4238
+        ]
+      },
+      "overhead_p95_ms": 6.3973,
+      "overhead_p50_ms": 3.3472
+    }
+  ],
+  "note": "No-webhook condition and real API-server read time need a Kind cluster (not measured here)."
+}

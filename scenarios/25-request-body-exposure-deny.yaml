@@ -1,0 +1,15 @@
+name: request-body-exposure-deny
+description: The sensitive workload itself declares a dependency on a public Service, so request bodies it sends can reach it.
+tags: [mismatch, request-body, update]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: analytics}
+  - svc: {name: analytics, type: LoadBalancer, selects: analytics, purpose: advertising}
+  - deploy: {name: db, pvcs: [patients]}
+steps:
+  - actor: developer
+    apply: {deploy: {name: db, pvcs: [patients], depends_on: [analytics]}}
+    expect: deny
+    codes: [PURPOSE_MISMATCH]
+    violations:
+      - {source: pvc/patients, endpoint: svc/analytics, path: [pvc/patients, deploy/db, svc/analytics]}

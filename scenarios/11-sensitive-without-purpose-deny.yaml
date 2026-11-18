@@ -1,0 +1,8 @@
+name: sensitive-without-purpose-deny
+description: A sensitive PVC must have a single nonempty purpose.
+tags: [missing-metadata, pvc-validation]
+steps:
+  - actor: operator
+    apply: {pvc: {name: patients, sensitive: true}}
+    expect: deny
+    codes: [MISSING_PURPOSE]

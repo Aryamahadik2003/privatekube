@@ -1,0 +1,8 @@
+name: unresolved-pvc-deny
+description: A workload may only mount PVCs that already exist.
+tags: [unresolved-reference]
+steps:
+  - actor: developer
+    apply: {deploy: {name: db, pvcs: [missing]}}
+    expect: deny
+    codes: [UNRESOLVED_PVC]

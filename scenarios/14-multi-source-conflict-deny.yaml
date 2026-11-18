@@ -1,0 +1,20 @@
+name: multi-source-conflict-deny
+description: A Service reachable from several sources must match ALL of their purposes; only the conflicting source is reported.
+tags: [mismatch, multi-source, multi-hop]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - pvc: {name: payments, sensitive: true, purpose: financial}
+  - deploy: {name: db1, pvcs: [patients]}
+  - deploy: {name: db2, pvcs: [payments]}
+  - svc: {name: db1, selects: db1}
+  - svc: {name: db2, selects: db2}
+  - deploy: {name: backend, depends_on: [db1, db2]}
+steps:
+  - actor: operator
+    apply: {svc: {name: portal, type: LoadBalancer, selects: backend, purpose: medical}}
+    expect: deny
+    codes: [PURPOSE_MISMATCH]
+    violations:
+      - source: pvc/payments
+        endpoint: svc/portal
+        path: [pvc/payments, deploy/db2, svc/db2, deploy/backend, svc/portal]

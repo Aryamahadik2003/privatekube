@@ -1,0 +1,15 @@
+name: selector-change-deny
+description: Re-pointing a public Service's selector at the sensitive workload is caught on UPDATE.
+tags: [mismatch, direct, update]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+  - deploy: {name: web}
+  - svc: {name: ads, type: LoadBalancer, selects: web, purpose: advertising}
+steps:
+  - actor: developer
+    apply: {svc: {name: ads, type: LoadBalancer, selects: db, purpose: advertising}}
+    expect: deny
+    codes: [PURPOSE_MISMATCH]
+    violations:
+      - {source: pvc/patients, endpoint: svc/ads, path: [pvc/patients, deploy/db, svc/ads]}
