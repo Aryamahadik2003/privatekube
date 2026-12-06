@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# NOT RUN YET (needs the Kind cluster from kind_up.sh). Mirrors `pfw check` on a real cluster.
+# Needs the Kind cluster from kind_up.sh. Mirrors `pfw check` on a real cluster.
 # Operators are simulated with impersonation: --as=alice --as-group=privacy-operators
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -7,7 +7,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 OP=(--as=alice --as-group=privacy-operators)
 DEV=(--as=bob --as-group=developers)
 
-kubectl apply -f deploy/demo/00-namespace.yaml
+kubectl apply -f deploy/demo/00-namespace.yaml -f deploy/demo/01-rbac.yaml
 echo "== operator creates the sensitive PVC and the approved public portal =="
 kubectl apply "${OP[@]}" -f deploy/demo/safe/10-storage.yaml
 kubectl apply "${DEV[@]}" -f deploy/demo/safe/20-db.yaml

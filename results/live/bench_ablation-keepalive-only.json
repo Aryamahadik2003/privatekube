@@ -1,0 +1,262 @@
+{
+  "variant": "ablation-keepalive-only",
+  "settings": {
+    "grid": "sizes",
+    "sizes": [
+      10,
+      50,
+      100
+    ],
+    "warmup": 20,
+    "measured": 100,
+    "runs": 3,
+    "probe": "server-side dry-run CREATE of one Deployment"
+  },
+  "environment": {
+    "apiserver": "v1.37.0",
+    "node": "v1.37.0 Debian GNU/Linux 13 (trixie) arm64 cpus=6 mem=4012804Ki",
+    "webhook_image": "privacyfw:dev",
+    "webhook_env": {
+      "PFW_OPERATOR_GROUPS": "privacy-operators",
+      "PFW_MODE": "enforce",
+      "PFW_API_TIMEOUT": "2.0",
+      "PFW_ANALYZER": "full",
+      "PFW_SERIALIZE": "0",
+      "PFW_BENCH_ENDPOINTS": "1",
+      "PFW_API_KEEPALIVE": "1",
+      "PFW_LEGACY_WIRE": "1"
+    },
+    "client_python": "3.12.10",
+    "client_platform": "macOS-26.6.2-arm64-arm-64bit",
+    "docker": "CPUs=6 Mem=4109111296",
+    "date": "2026-12-05 23:33:34"
+  },
+  "rows": [
+    {
+      "n_services": 10,
+      "density": 2,
+      "path_len": 5,
+      "sources": 1,
+      "pods": 10,
+      "namespace": "bench-n10-d2-p5-s1-233055",
+      "conditions": {
+        "none": {
+          "n": 300,
+          "mean_ms": 1.3601,
+          "p50_ms": 1.2105,
+          "p95_ms": 2.345,
+          "max_ms": 4.7659,
+          "per_run_p95_ms": [
+            2.442,
+            2.396,
+            1.8954
+          ]
+        },
+        "allow-only": {
+          "n": 300,
+          "mean_ms": 49.3363,
+          "p50_ms": 49.449,
+          "p95_ms": 52.2171,
+          "max_ms": 58.7572,
+          "per_run_p95_ms": [
+            51.5326,
+            52.2171,
+            53.0522
+          ]
+        },
+        "full": {
+          "n": 300,
+          "mean_ms": 52.6939,
+          "p50_ms": 52.2129,
+          "p95_ms": 57.5959,
+          "max_ms": 77.4819,
+          "per_run_p95_ms": [
+            57.0889,
+            58.8602,
+            56.7255
+          ]
+        }
+      },
+      "added_p50_ms": 51.002,
+      "added_p95_ms": 55.251,
+      "transport_p95_ms": 49.872,
+      "analysis_p95_ms": 5.379,
+      "webhook_side": {
+        "api_read_ms": {
+          "n": 300,
+          "mean_ms": 4.7899,
+          "p50_ms": 4.404,
+          "p95_ms": 7.129,
+          "max_ms": 26.325
+        },
+        "analysis_ms": {
+          "n": 300,
+          "mean_ms": 0.4396,
+          "p50_ms": 0.441,
+          "p95_ms": 0.583,
+          "max_ms": 1.665
+        },
+        "total_ms": {
+          "n": 300,
+          "mean_ms": 5.2848,
+          "p50_ms": 4.876,
+          "p95_ms": 8.087,
+          "max_ms": 26.993
+        }
+      }
+    },
+    {
+      "n_services": 50,
+      "density": 2,
+      "path_len": 5,
+      "sources": 1,
+      "pods": 50,
+      "namespace": "bench-n50-d2-p5-s1-233055",
+      "conditions": {
+        "none": {
+          "n": 300,
+          "mean_ms": 1.2059,
+          "p50_ms": 1.0298,
+          "p95_ms": 2.1622,
+          "max_ms": 6.2728,
+          "per_run_p95_ms": [
+            2.5013,
+            1.7437,
+            2.1256
+          ]
+        },
+        "allow-only": {
+          "n": 300,
+          "mean_ms": 48.3146,
+          "p50_ms": 48.6875,
+          "p95_ms": 52.448,
+          "max_ms": 58.6062,
+          "per_run_p95_ms": [
+            52.448,
+            52.5218,
+            52.4217
+          ]
+        },
+        "full": {
+          "n": 300,
+          "mean_ms": 55.3022,
+          "p50_ms": 54.9453,
+          "p95_ms": 60.9209,
+          "max_ms": 84.5045,
+          "per_run_p95_ms": [
+            58.4414,
+            58.8075,
+            64.4082
+          ]
+        }
+      },
+      "added_p50_ms": 53.916,
+      "added_p95_ms": 58.759,
+      "transport_p95_ms": 50.286,
+      "analysis_p95_ms": 8.473,
+      "webhook_side": {
+        "api_read_ms": {
+          "n": 300,
+          "mean_ms": 7.23,
+          "p50_ms": 7.055,
+          "p95_ms": 10.105,
+          "max_ms": 22.975
+        },
+        "analysis_ms": {
+          "n": 300,
+          "mean_ms": 1.7396,
+          "p50_ms": 1.62,
+          "p95_ms": 2.377,
+          "max_ms": 17.529
+        },
+        "total_ms": {
+          "n": 300,
+          "mean_ms": 9.0114,
+          "p50_ms": 8.817,
+          "p95_ms": 12.56,
+          "max_ms": 33.805
+        }
+      }
+    },
+    {
+      "n_services": 100,
+      "density": 2,
+      "path_len": 5,
+      "sources": 1,
+      "pods": 100,
+      "namespace": "bench-n100-d2-p5-s1-233055",
+      "conditions": {
+        "none": {
+          "n": 300,
+          "mean_ms": 1.0088,
+          "p50_ms": 0.9269,
+          "p95_ms": 1.6415,
+          "max_ms": 3.192,
+          "per_run_p95_ms": [
+            1.7044,
+            1.6328,
+            1.3534
+          ]
+        },
+        "allow-only": {
+          "n": 300,
+          "mean_ms": 47.7041,
+          "p50_ms": 47.4275,
+          "p95_ms": 52.6998,
+          "max_ms": 64.4413,
+          "per_run_p95_ms": [
+            52.7325,
+            52.1841,
+            52.5615
+          ]
+        },
+        "full": {
+          "n": 300,
+          "mean_ms": 60.9989,
+          "p50_ms": 59.827,
+          "p95_ms": 67.8529,
+          "max_ms": 140.9829,
+          "per_run_p95_ms": [
+            74.5203,
+            65.3992,
+            66.681
+          ]
+        }
+      },
+      "added_p50_ms": 58.9,
+      "added_p95_ms": 66.211,
+      "transport_p95_ms": 51.058,
+      "analysis_p95_ms": 15.153,
+      "webhook_side": {
+        "api_read_ms": {
+          "n": 300,
+          "mean_ms": 11.2796,
+          "p50_ms": 10.53,
+          "p95_ms": 14.21,
+          "max_ms": 61.444
+        },
+        "analysis_ms": {
+          "n": 300,
+          "mean_ms": 3.2705,
+          "p50_ms": 2.689,
+          "p95_ms": 6.856,
+          "max_ms": 41.244
+        },
+        "total_ms": {
+          "n": 300,
+          "mean_ms": 14.5895,
+          "p50_ms": 13.51,
+          "p95_ms": 19.714,
+          "max_ms": 87.228
+        }
+      }
+    }
+  ],
+  "worst_added_p95_ms": 66.211,
+  "worst_config": {
+    "n_services": 100,
+    "density": 2,
+    "path_len": 5,
+    "sources": 1
+  }
+}

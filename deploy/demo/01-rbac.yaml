@@ -1,0 +1,28 @@
+# Demo-only RBAC so the impersonated personas (alice = operator, bob = developer) can use the
+# modelled kinds. Kubernetes RBAC grants the *access*; the webhook then decides who may change
+# privacy metadata (proposal section 4: RBAC + webhook together). The ClusterRole is reusable: the
+# live test tools bind it per namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: pfw-demo-editor
+rules:
+  - apiGroups: [""]
+    resources: ["persistentvolumeclaims", "services", "pods"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: pfw-demo-editor
+  namespace: demo
+subjects:
+  - {kind: Group, name: privacy-operators, apiGroup: rbac.authorization.k8s.io}
+  - {kind: Group, name: developers, apiGroup: rbac.authorization.k8s.io}
+roleRef:
+  kind: ClusterRole
+  name: pfw-demo-editor
+  apiGroup: rbac.authorization.k8s.io

@@ -9,8 +9,10 @@ that makes the image and test environment heavier). The ``ClusterState`` protoco
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
+import queue
 import ssl
 import urllib.error
 import urllib.parse
@@ -33,6 +35,63 @@ class KubeApiError(RuntimeError):
     """Any failure talking to the API server. The webhook turns it into a fail-closed deny."""
 
 
+class _ConnectionPool:
+    """Keep-alive HTTP(S) connections to the API server.
+
+    The first live Kind run showed the webhook paying a fresh TCP + TLS handshake for each of the
+    four LISTs of every admission (urllib opens one connection per request). Reusing connections
+    removes that cost; ``KubeApi(keepalive=False)`` keeps the old behaviour for A/B measurement.
+    """
+
+    def __init__(self, base_url: str, ctx: Optional[ssl.SSLContext], timeout: float,
+                 size: int = 16) -> None:
+        parts = urllib.parse.urlsplit(base_url)
+        self.https = parts.scheme == "https"
+        self.host = parts.hostname or ""
+        self.port = parts.port or (443 if self.https else 80)
+        self.prefix = parts.path.rstrip("/")
+        self.ctx = ctx
+        self.timeout = timeout
+        self._idle: queue.LifoQueue[http.client.HTTPConnection] = queue.LifoQueue(maxsize=size)
+
+    def _new(self) -> http.client.HTTPConnection:
+        if self.https:
+            return http.client.HTTPSConnection(
+                self.host, self.port, timeout=self.timeout, context=self.ctx
+            )
+        return http.client.HTTPConnection(self.host, self.port, timeout=self.timeout)
+
+    def get(self, path_and_query: str, headers: dict[str, str]) -> tuple[int, bytes]:
+        for attempt in (0, 1):
+            try:
+                conn = self._idle.get_nowait()
+                reused = True
+            except queue.Empty:
+                conn, reused = self._new(), False
+            try:
+                conn.request("GET", self.prefix + path_and_query, headers=headers)
+                resp = conn.getresponse()
+                body = resp.read()
+            except (http.client.RemoteDisconnected, BrokenPipeError, ConnectionResetError,
+                    http.client.CannotSendRequest, http.client.ResponseNotReady):
+                conn.close()
+                if reused and attempt == 0:
+                    continue  # stale idle connection: retry once on a fresh one
+                raise
+            except BaseException:
+                conn.close()
+                raise
+            if resp.will_close:
+                conn.close()
+            else:
+                try:
+                    self._idle.put_nowait(conn)
+                except queue.Full:
+                    conn.close()
+            return resp.status, body
+        raise KubeApiError("unreachable")  # pragma: no cover
+
+
 class KubeApi:
     def __init__(
         self,
@@ -42,6 +101,7 @@ class KubeApi:
         ca_file: Optional[str] = None,
         timeout: float = 2.0,
         insecure_skip_verify: bool = False,
+        keepalive: bool = True,
     ) -> None:
         self.base_url = base_url.rstrip("/")
         self._token = token
@@ -53,9 +113,12 @@ class KubeApi:
                 self._ssl = ssl._create_unverified_context()  # noqa: S323 - explicit opt-in
             else:
                 self._ssl = ssl.create_default_context(cafile=ca_file)
+        self._pool: Optional[_ConnectionPool] = (
+            _ConnectionPool(self.base_url, self._ssl, timeout) if keepalive else None
+        )
 
     @classmethod
-    def in_cluster(cls, timeout: float = 2.0) -> KubeApi:
+    def in_cluster(cls, timeout: float = 2.0, keepalive: bool = True) -> KubeApi:
         host = os.environ.get("KUBERNETES_SERVICE_HOST")
         port = os.environ.get("KUBERNETES_SERVICE_PORT", "443")
         if not host:
@@ -67,6 +130,7 @@ class KubeApi:
             token_file=f"{SA_DIR}/token",
             ca_file=f"{SA_DIR}/ca.crt",
             timeout=timeout,
+            keepalive=keepalive,
         )
 
     def _headers(self) -> dict[str, str]:
@@ -83,6 +147,8 @@ class KubeApi:
         return headers
 
     def get_json(self, path: str, params: Optional[dict[str, str]] = None) -> dict:
+        if self._pool is not None:
+            return self._get_json_pooled(path, params)
         url = self.base_url + path
         if params:
             url += "?" + urllib.parse.urlencode(params)
@@ -93,6 +159,19 @@ class KubeApi:
         except urllib.error.HTTPError as exc:
             raise KubeApiError(f"GET {path} -> HTTP {exc.code}") from exc
         except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            raise KubeApiError(f"GET {path} failed: {exc}") from exc
+
+    def _get_json_pooled(self, path: str, params: Optional[dict[str, str]]) -> dict:
+        assert self._pool is not None
+        target = path + ("?" + urllib.parse.urlencode(params) if params else "")
+        try:
+            status, body = self._pool.get(target, self._headers())
+            if status != 200:
+                raise KubeApiError(f"GET {path} -> HTTP {status}")
+            return json.loads(body)
+        except KubeApiError:
+            raise
+        except (OSError, http.client.HTTPException, TimeoutError, ValueError) as exc:
             raise KubeApiError(f"GET {path} failed: {exc}") from exc
 
     def list_items(
@@ -120,6 +199,8 @@ class KubeClusterState:
     def __init__(self, api: KubeApi, parallel: bool = True) -> None:
         self.api = api
         self.parallel = parallel
+        # one shared pool: spawning threads per admission request is measurable overhead
+        self._executor = ThreadPoolExecutor(max_workers=16, thread_name_prefix="kube-list")
 
     def list_namespace(self, namespace: str) -> list[dict]:
         if not namespace or "/" in namespace:
@@ -131,8 +212,7 @@ class KubeClusterState:
             return self.api.list_items(template.format(ns=quoted), kind, api_version)
 
         if self.parallel:
-            with ThreadPoolExecutor(max_workers=len(RESOURCES)) as pool:
-                chunks = list(pool.map(fetch, RESOURCES))
+            chunks = list(self._executor.map(fetch, RESOURCES))
         else:
             chunks = [fetch(entry) for entry in RESOURCES]
         return [obj for chunk in chunks for obj in chunk]

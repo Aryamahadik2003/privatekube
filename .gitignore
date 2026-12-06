@@ -7,3 +7,7 @@ __pycache__/
 build/
 dist/
 deploy/certs/
+report/*.aux
+report/*.log
+report/*.out
+report/*.toc

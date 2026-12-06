@@ -1,0 +1,774 @@
+{
+  "summary": {
+    "concurrent_trials": 40,
+    "concurrent_both_admitted": 39,
+    "concurrent_violation_present": 39,
+    "sequential_trials": 10,
+    "sequential_both_admitted": 0,
+    "sequential_violation_present": 0,
+    "audit_catches_every_combined_violation": true
+  },
+  "rows": [
+    {
+      "mode": "concurrent",
+      "namespace": "race-c00-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        92.9,
+        87.9
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c01-235440",
+      "admitted": [
+        false,
+        true
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        61.9,
+        91.1
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c02-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        92.4,
+        92.9
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c03-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        95.8,
+        96.2
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c04-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        66.7,
+        65.5
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c05-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        92.6,
+        92.7
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c06-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        96.3,
+        96.6
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c07-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        101.1,
+        101.5
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c08-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        97.6,
+        97.6
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c09-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        95.7,
+        95.8
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c10-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        96.5,
+        96.1
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c11-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        94.2,
+        94.2
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c12-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        97.0,
+        97.0
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c13-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        90.5,
+        91.0
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c14-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        94.0,
+        94.1
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c15-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        90.0,
+        90.5
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c16-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        95.5,
+        95.0
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c17-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        93.6,
+        93.1
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c18-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        93.1,
+        93.7
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c19-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        91.9,
+        91.2
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c20-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        88.7,
+        88.1
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c21-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        94.5,
+        94.5
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c22-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        96.4,
+        96.8
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c23-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        97.3,
+        97.9
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c24-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        87.0,
+        87.1
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c25-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        92.4,
+        93.0
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c26-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        90.0,
+        90.0
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c27-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        89.0,
+        89.0
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c28-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        92.1,
+        92.5
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c29-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        90.9,
+        90.3
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c30-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        93.7,
+        94.3
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c31-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        93.0,
+        91.9
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c32-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        95.2,
+        95.3
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c33-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        95.7,
+        95.7
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c34-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        101.5,
+        101.9
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c35-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        93.5,
+        93.5
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c36-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        91.7,
+        92.2
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c37-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        95.0,
+        95.2
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c38-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        92.5,
+        92.1
+      ]
+    },
+    {
+      "mode": "concurrent",
+      "namespace": "race-c39-235440",
+      "admitted": [
+        true,
+        true
+      ],
+      "both_admitted": true,
+      "violations_after": 1,
+      "latency_ms": [
+        91.9,
+        92.1
+      ]
+    },
+    {
+      "mode": "sequential",
+      "namespace": "race-s00-235440",
+      "admitted": [
+        true,
+        false
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        100.1,
+        97.6
+      ]
+    },
+    {
+      "mode": "sequential",
+      "namespace": "race-s01-235440",
+      "admitted": [
+        true,
+        false
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        99.6,
+        99.0
+      ]
+    },
+    {
+      "mode": "sequential",
+      "namespace": "race-s02-235440",
+      "admitted": [
+        true,
+        false
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        98.1,
+        98.4
+      ]
+    },
+    {
+      "mode": "sequential",
+      "namespace": "race-s03-235440",
+      "admitted": [
+        true,
+        false
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        91.3,
+        101.1
+      ]
+    },
+    {
+      "mode": "sequential",
+      "namespace": "race-s04-235440",
+      "admitted": [
+        true,
+        false
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        99.1,
+        99.8
+      ]
+    },
+    {
+      "mode": "sequential",
+      "namespace": "race-s05-235440",
+      "admitted": [
+        true,
+        false
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        100.6,
+        93.7
+      ]
+    },
+    {
+      "mode": "sequential",
+      "namespace": "race-s06-235440",
+      "admitted": [
+        true,
+        false
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        100.0,
+        101.0
+      ]
+    },
+    {
+      "mode": "sequential",
+      "namespace": "race-s07-235440",
+      "admitted": [
+        true,
+        false
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        99.7,
+        99.4
+      ]
+    },
+    {
+      "mode": "sequential",
+      "namespace": "race-s08-235440",
+      "admitted": [
+        true,
+        false
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        97.1,
+        99.1
+      ]
+    },
+    {
+      "mode": "sequential",
+      "namespace": "race-s09-235440",
+      "admitted": [
+        true,
+        false
+      ],
+      "both_admitted": false,
+      "violations_after": 0,
+      "latency_ms": [
+        97.5,
+        100.1
+      ]
+    }
+  ],
+  "namespaces": [
+    "race-c00-235440",
+    "race-c01-235440",
+    "race-c02-235440",
+    "race-c03-235440",
+    "race-c04-235440",
+    "race-c05-235440",
+    "race-c06-235440",
+    "race-c07-235440",
+    "race-c08-235440",
+    "race-c09-235440",
+    "race-c10-235440",
+    "race-c11-235440",
+    "race-c12-235440",
+    "race-c13-235440",
+    "race-c14-235440",
+    "race-c15-235440",
+    "race-c16-235440",
+    "race-c17-235440",
+    "race-c18-235440",
+    "race-c19-235440",
+    "race-c20-235440",
+    "race-c21-235440",
+    "race-c22-235440",
+    "race-c23-235440",
+    "race-c24-235440",
+    "race-c25-235440",
+    "race-c26-235440",
+    "race-c27-235440",
+    "race-c28-235440",
+    "race-c29-235440",
+    "race-c30-235440",
+    "race-c31-235440",
+    "race-c32-235440",
+    "race-c33-235440",
+    "race-c34-235440",
+    "race-c35-235440",
+    "race-c36-235440",
+    "race-c37-235440",
+    "race-c38-235440",
+    "race-c39-235440",
+    "race-s00-235440",
+    "race-s01-235440",
+    "race-s02-235440",
+    "race-s03-235440",
+    "race-s04-235440",
+    "race-s05-235440",
+    "race-s06-235440",
+    "race-s07-235440",
+    "race-s08-235440",
+    "race-s09-235440"
+  ],
+  "variant": "default",
+  "webhook_env": {
+    "PFW_OPERATOR_GROUPS": "privacy-operators",
+    "PFW_MODE": "enforce",
+    "PFW_API_TIMEOUT": "2.0",
+    "PFW_DRAIN_SECONDS": "5",
+    "PFW_ANALYZER": "full",
+    "PFW_SERIALIZE": "0"
+  }
+}

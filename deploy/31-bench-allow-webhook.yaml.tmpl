@@ -1,0 +1,38 @@
+# RQ2 measurement only: the "allow-only webhook" condition (proposal section 6). It calls the same
+# Service over the same TLS path as the real firewall but POST /allow parses the AdmissionReview
+# and allows it, so (allow-only - no webhook) is the transport floor and (full - allow-only) is
+# the cost of the analysis. Selected per namespace with privacy.example.org/bench=allow-only.
+# Needs the webhook started with --bench-endpoints (the live benchmark sets this itself).
+# Rendered by scripts/gen_certs.sh. NOT part of a normal install.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: privacy-policy-firewall-bench-allow
+webhooks:
+  - name: allow.bench.privacy.example.org
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Fail
+    timeoutSeconds: 5
+    matchPolicy: Equivalent
+    namespaceSelector:
+      matchLabels:
+        privacy.example.org/bench: "allow-only"
+    rules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["persistentvolumeclaims", "pods", "services"]
+        scope: Namespaced
+      - apiGroups: ["apps"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments"]
+        scope: Namespaced
+    clientConfig:
+      service:
+        name: pfw-webhook
+        namespace: privacy-firewall
+        path: /allow
+        port: 443
+      caBundle: __CA_BUNDLE__

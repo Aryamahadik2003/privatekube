@@ -16,6 +16,7 @@ Anything unexpected fails closed (deny), as the proposal requires.
 
 from __future__ import annotations
 
+import copy
 import logging
 import math
 import threading
@@ -57,6 +58,12 @@ class Config:
     exempt_namespaces: tuple[str, ...] = DEFAULT_EXEMPT_NAMESPACES
     mode: str = "enforce"  # "enforce" rejects; "audit" only warns (safe roll-out)
     analyzer: str = "full"  # "full" graph search; "baseline" = mounts+selectors only
+    # Opt-in mitigation of the documented concurrency limitation (proposal section 4): evaluate
+    # requests of one namespace one at a time and remember what was just admitted for a few
+    # seconds, so a concurrent request sees it even before the API server has persisted it.
+    # Single webhook replica only; failures can only add (never remove) denials.
+    serialize: bool = False
+    pending_ttl_s: float = 10.0
 
     def __post_init__(self) -> None:
         if self.mode not in ("enforce", "audit"):
@@ -139,6 +146,11 @@ class AdmissionController:
         self.config = config or Config()
         self.stats = stats or Stats()
         self.log_decisions = log_decisions
+        self._clock = time.monotonic  # replaceable in tests
+        self._ns_locks: dict[str, threading.Lock] = {}
+        self._ns_locks_guard = threading.Lock()
+        # namespace -> {(kind, name): (expires_at, object)} of recently admitted writes
+        self._pending: dict[str, dict[tuple[str, str], tuple[float, dict]]] = {}
 
     # ------------------------------------------------------------------ public API
 
@@ -168,6 +180,50 @@ class AdmissionController:
         return _response(review, req.get("uid", ""), decision)
 
     def decide(self, req: dict) -> Decision:
+        if not self.config.serialize:
+            return self._decide(req)
+        obj = req.get("object") if isinstance(req.get("object"), dict) else {}
+        meta = obj.get("metadata") or {}
+        namespace = req.get("namespace") or meta.get("namespace") or "default"
+        with self._namespace_lock(namespace):
+            decision = self._decide(req)
+            if (decision.allowed and not req.get("dryRun") and obj
+                    and not decision.note.startswith("skipped")):
+                self._remember(namespace, req, obj)
+            return decision
+
+    def _namespace_lock(self, namespace: str) -> Any:
+        with self._ns_locks_guard:
+            return self._ns_locks.setdefault(namespace, threading.Lock())
+
+    def _remember(self, namespace: str, req: dict, obj: dict) -> None:
+        name = (obj.get("metadata") or {}).get("name") or req.get("name")
+        kind = obj.get("kind") or (req.get("kind") or {}).get("kind")
+        if not name or not kind:
+            return  # generateName objects: nothing stable to remember
+        stored = copy.deepcopy(obj)
+        stored.setdefault("kind", kind)
+        stored.setdefault("apiVersion", _api_version(req.get("kind") or {}))
+        stored.setdefault("metadata", {}).setdefault("namespace", namespace)
+        now = self._clock()
+        bucket = self._pending.setdefault(namespace, {})
+        for key in [k for k, (exp, _) in bucket.items() if exp <= now]:
+            del bucket[key]
+        bucket[(kind, name)] = (now + self.config.pending_ttl_s, stored)
+
+    def _read_namespace(self, namespace: str) -> list[dict]:
+        raw = self.state.list_namespace(namespace)
+        if not self.config.serialize:
+            return raw
+        now = self._clock()
+        overlay = {k: o for k, (exp, o) in self._pending.get(namespace, {}).items() if exp > now}
+        if not overlay:
+            return raw
+        kept = [o for o in raw if (o.get("kind"), (o.get("metadata") or {}).get("name"))
+                not in overlay]
+        return kept + list(overlay.values())
+
+    def _decide(self, req: dict) -> Decision:
         t0 = time.perf_counter()
         gvk = req.get("kind") or {}
         if (gvk.get("group") or "", gvk.get("kind")) not in SUPPORTED_GVK:
@@ -206,7 +262,7 @@ class AdmissionController:
             return self._finish(Decision(False, issues=issues, warnings=warnings), t0)
 
         t_api = time.perf_counter()
-        raw = self.state.list_namespace(namespace)
+        raw = self._read_namespace(namespace)
         api_ms = (time.perf_counter() - t_api) * 1000.0
 
         t_an = time.perf_counter()
@@ -262,8 +318,8 @@ class AdmissionController:
                     Code.GENERATED_POD_MISMATCH,
                     pod.ref,
                     f"Pod is owned by Deployment {owner_ref.qname} but its depends-on "
-                    f"{sorted(pod.depends_on)} differs from the template's "
-                    f"{sorted(template.depends_on)}",
+                    f"{_fmt_deps(pod.depends_on)} differs from the template's "
+                    f"{_fmt_deps(template.depends_on)}",
                 )
             ]
         return []
@@ -282,6 +338,17 @@ class AdmissionController:
                 d.warnings.append(f"[audit] would deny: {text}")
         self.stats.record(d)
         return d
+
+
+def _api_version(gvk: dict) -> str:
+    group, version = gvk.get("group") or "", gvk.get("version") or "v1"
+    return f"{group}/{version}" if group else version
+
+
+def _fmt_deps(deps: Any) -> str:
+    """``[ns/db, ns/cache]`` instead of a list of Python tuples."""
+    names = sorted(f"{d[0]}/{d[1]}" if isinstance(d, tuple) else str(d) for d in deps)
+    return "[" + ", ".join(names) + "]"
 
 
 def _request_ref(req: dict) -> Ref:

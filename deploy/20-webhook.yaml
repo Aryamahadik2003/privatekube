@@ -33,17 +33,19 @@ spec:
             - {name: PFW_OPERATOR_GROUPS, value: "privacy-operators"}
             - {name: PFW_MODE, value: "enforce"}
             - {name: PFW_API_TIMEOUT, value: "2.0"}
+            - {name: PFW_DRAIN_SECONDS, value: "5"}
           ports:
             - {name: https, containerPort: 8443}
           readinessProbe:
-            httpGet: {path: /healthz, port: https, scheme: HTTPS}
-            periodSeconds: 5
+            httpGet: {path: /readyz, port: https, scheme: HTTPS}
+            periodSeconds: 2
           livenessProbe:
             httpGet: {path: /healthz, port: https, scheme: HTTPS}
             periodSeconds: 10
           resources:
             requests: {cpu: 50m, memory: 64Mi}
-            limits: {cpu: 500m, memory: 192Mi}
+            # cpu limit 2: a 500m limit CFS-throttled the CPU-bound graph analysis (p95 22 ms -> 4 ms at 100 services)
+            limits: {cpu: "2", memory: 256Mi}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

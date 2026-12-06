@@ -1,0 +1,252 @@
+{
+  "variants": [
+    {
+      "name": "real-multihop-mismatch",
+      "story": "backend declares db and really calls it; public Service has a different purpose",
+      "declared": true,
+      "active": true,
+      "endpoint_purpose": "advertising",
+      "observe_ns": "mock-obs-real-multihop-mismatch-235639",
+      "enforce_ns": "mock-enf-real-multihop-mismatch-235639",
+      "enforcement": [
+        {
+          "resource": "PersistentVolumeClaim/patients",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Deployment/db",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Service/db",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Deployment/backend",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Service/ads",
+          "allowed": false,
+          "status": 403,
+          "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim mock-enf-real-multihop-mismatch-235639/patients (purpose \"medical\")\n  endpoint: Service mock-enf-real-multihop-mismatch-235639/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim mock-enf-real-multihop-mismatch-235639/patients\n      --[mounted by]--> Deployment mock-enf-real-multihop-mismatch-235639/db\n      --[selected by]--> Service mock-enf-real-multihop-mismatch-235639/db\n      --[is depended on by]--> Deployment mock-enf-real-multihop-mismatch-235639/backend\n      --[selected by]--> Service mock-enf-real-multihop-mismatch-235639/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service mock-enf-real-multihop-mismatch-235639/ads."
+        }
+      ],
+      "firewall_decision": "deny",
+      "audit_violations": [
+        {
+          "source": "mock-obs-real-multihop-mismatch-235639/patients",
+          "endpoint": "mock-obs-real-multihop-mismatch-235639/ads",
+          "path": [
+            "mock-obs-real-multihop-mismatch-235639/patients",
+            "mock-obs-real-multihop-mismatch-235639/db",
+            "mock-obs-real-multihop-mismatch-235639/db",
+            "mock-obs-real-multihop-mismatch-235639/backend",
+            "mock-obs-real-multihop-mismatch-235639/ads"
+          ]
+        }
+      ],
+      "pods_ready": true,
+      "probe_attempts": 2,
+      "actual_records_at_public_service": 3,
+      "actual_sample": [
+        {
+          "id": "SYNTHETIC-PATIENT-0001",
+          "diagnosis": "synthetic",
+          "source": "db"
+        }
+      ],
+      "actual_exposure": true,
+      "classification": "true positive"
+    },
+    {
+      "name": "real-multihop-match",
+      "story": "same real transfer, but the public Service is approved for the same purpose",
+      "declared": true,
+      "active": true,
+      "endpoint_purpose": "medical",
+      "observe_ns": "mock-obs-real-multihop-match-235639",
+      "enforce_ns": "mock-enf-real-multihop-match-235639",
+      "enforcement": [
+        {
+          "resource": "PersistentVolumeClaim/patients",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Deployment/db",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Service/db",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Deployment/backend",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Service/ads",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        }
+      ],
+      "firewall_decision": "allow",
+      "audit_violations": [],
+      "pods_ready": true,
+      "probe_attempts": 2,
+      "actual_records_at_public_service": 3,
+      "actual_sample": [
+        {
+          "id": "SYNTHETIC-PATIENT-0001",
+          "diagnosis": "synthetic",
+          "source": "db"
+        }
+      ],
+      "actual_exposure": true,
+      "classification": "true negative"
+    },
+    {
+      "name": "unused-path-mismatch",
+      "story": "backend declares db but never calls it at runtime; public Service mismatches",
+      "declared": true,
+      "active": false,
+      "endpoint_purpose": "advertising",
+      "observe_ns": "mock-obs-unused-path-mismatch-235639",
+      "enforce_ns": "mock-enf-unused-path-mismatch-235639",
+      "enforcement": [
+        {
+          "resource": "PersistentVolumeClaim/patients",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Deployment/db",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Service/db",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Deployment/backend",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Service/ads",
+          "allowed": false,
+          "status": 403,
+          "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim mock-enf-unused-path-mismatch-235639/patients (purpose \"medical\")\n  endpoint: Service mock-enf-unused-path-mismatch-235639/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim mock-enf-unused-path-mismatch-235639/patients\n      --[mounted by]--> Deployment mock-enf-unused-path-mismatch-235639/db\n      --[selected by]--> Service mock-enf-unused-path-mismatch-235639/db\n      --[is depended on by]--> Deployment mock-enf-unused-path-mismatch-235639/backend\n      --[selected by]--> Service mock-enf-unused-path-mismatch-235639/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service mock-enf-unused-path-mismatch-235639/ads."
+        }
+      ],
+      "firewall_decision": "deny",
+      "audit_violations": [
+        {
+          "source": "mock-obs-unused-path-mismatch-235639/patients",
+          "endpoint": "mock-obs-unused-path-mismatch-235639/ads",
+          "path": [
+            "mock-obs-unused-path-mismatch-235639/patients",
+            "mock-obs-unused-path-mismatch-235639/db",
+            "mock-obs-unused-path-mismatch-235639/db",
+            "mock-obs-unused-path-mismatch-235639/backend",
+            "mock-obs-unused-path-mismatch-235639/ads"
+          ]
+        }
+      ],
+      "pods_ready": true,
+      "probe_attempts": 4,
+      "actual_records_at_public_service": 0,
+      "actual_sample": [],
+      "actual_exposure": false,
+      "classification": "false positive (possible path, no actual transfer)"
+    },
+    {
+      "name": "undeclared-real-transfer",
+      "story": "backend really calls db but never declared it (the documented false negative)",
+      "declared": false,
+      "active": true,
+      "endpoint_purpose": "advertising",
+      "observe_ns": "mock-obs-undeclared-real-transfer-235639",
+      "enforce_ns": "mock-enf-undeclared-real-transfer-235639",
+      "enforcement": [
+        {
+          "resource": "PersistentVolumeClaim/patients",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Deployment/db",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Service/db",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Deployment/backend",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Service/ads",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        }
+      ],
+      "firewall_decision": "allow",
+      "audit_violations": [],
+      "pods_ready": true,
+      "probe_attempts": 1,
+      "actual_records_at_public_service": 3,
+      "actual_sample": [
+        {
+          "id": "SYNTHETIC-PATIENT-0001",
+          "diagnosis": "synthetic",
+          "source": "db"
+        }
+      ],
+      "actual_exposure": true,
+      "classification": "false negative (undeclared dependency)"
+    }
+  ],
+  "namespaces": [
+    "mock-obs-real-multihop-mismatch-235639",
+    "mock-obs-real-multihop-match-235639",
+    "mock-obs-unused-path-mismatch-235639",
+    "mock-obs-undeclared-real-transfer-235639",
+    "mock-enf-real-multihop-mismatch-235639",
+    "mock-enf-real-multihop-match-235639",
+    "mock-enf-unused-path-mismatch-235639",
+    "mock-enf-undeclared-real-transfer-235639"
+  ]
+}

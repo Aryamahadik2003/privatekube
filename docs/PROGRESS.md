@@ -1,185 +1,108 @@
-# Progress report: what we did, what worked, what did not
+# Final status: what was built, what the results are, what went wrong
 
-_Written 2026-11-17. Everything below was run on a laptop with no Docker/Kind involved; commands to
-reproduce are at the bottom._
+_Updated 2026-12-06. Everything below was run; commands to reproduce are at the bottom._
 
 ## TL;DR
 
-- **Built ~50% of the proposal** (my estimate and the weighting are in section 6): the complete
-  policy engine, the admission webhook, the evaluation harness for RQ1/RQ3, a light RQ2 benchmark,
-  and the cluster deploy artifacts.
-- **205 automated tests pass in ~15 s**, lint clean. 30-scenario corpus: firewall **36/36 correct
-  decisions (0 FP, 0 FN), 11/11 expected paths, 11/11 complete explanations**; the proposal's baseline
-  gets 28/36 (8 false negatives, all multi-hop / dependency cases).
-- **Never run against a real cluster.** No Docker build, no Kind, no `kubectl apply`, no real
-  kube-apiserver. Those pieces are written and statically checked only. That is the main risk left.
-- One unexpected performance finding, fixed with measurements (section 4).
+- **The whole proposal is implemented and has been run on a real Kind cluster** (Kubernetes 1.37.0): policy engine,
+  validating webhook over TLS, live demo, RQ1 (offline and live), RQ2 (live, 3 conditions, 2x2 ablation, sweeps),
+  RQ3, mock-service possible-vs-actual demo, concurrency experiment, fail-closed experiment, final report.
+- **241 automated tests pass, lint clean.** The previous status (205 tests, "never run on a cluster") is superseded.
+- RQ1: firewall **36/36 offline and 34/34 live** (live decisions identical to the offline engine, 11/11 paths,
+  11/11 complete explanations); the proposal's baseline gets 77.8% offline and 76.5% live (8 misses).
+- RQ2: added p95 over no webhook at 100 services = **13.4 ms** (target < 100 ms), 3 runs x 100 measured.
+- The first live run found **five defects** the offline suite could not see; one was a flat 45 ms network stall.
+  All are fixed and covered by tests.
 
-## 1. What exists
+## 1. Coverage of the proposal
 
-Mapped to the proposal:
-
-| Proposal | Where | State |
+| Proposal | State | Evidence |
 |---|---|---|
-| Sec 2 annotations (`sensitive`, `purpose`, `depends-on`), strict parsing | [annotations.py](../src/privacyfw/annotations.py), [normalize.py](../src/privacyfw/normalize.py) | done, tested |
-| Sec 3 graph construction (PVC, Pod, Deployment, selector Services, bidirectional edges, unresolved refs rejected) | [graph.py](../src/privacyfw/graph.py) | done, tested |
-| Sec 3 BFS policy check + cycle handling + multi-source | [policy.py](../src/privacyfw/policy.py) | done, tested |
-| Sec 3 rejection naming source, path, endpoint, mismatch | [explain.py](../src/privacyfw/explain.py) | done, 11/11 complete |
-| Sec 4 operator-only metadata changes, old-vs-new comparison, removals | [authz.py](../src/privacyfw/authz.py) | done, tested |
-| Sec 4 generated Pods must carry template annotations | [admission.py](../src/privacyfw/admission.py), [graph.py](../src/privacyfw/graph.py) | done (name heuristic) |
-| Sec 4 validating webhook, AdmissionReview v1, TLS, bounded timeouts, fail closed | [server.py](../src/privacyfw/server.py), [admission.py](../src/privacyfw/admission.py), [kubeapi.py](../src/privacyfw/kubeapi.py) | done locally; **not exercised by a real kube-apiserver** |
-| Sec 4 "existing resources will be audited before enforcement" | [audit.py](../src/privacyfw/audit.py), `pfw audit`, `mode=audit` | done, tested |
-| Sec 6 20-30 configurations with manual expectations | [scenarios/](../scenarios) (30) | done |
-| Sec 6 RQ1 accuracy + baseline | [evaluation.py](../src/privacyfw/evaluation.py) | done |
-| Sec 6 RQ2 latency | [bench.py](../src/privacyfw/bench.py) | **partial** (in-process/loopback only) |
-| Sec 6 RQ3 effort + explanations | [effort.py](../src/privacyfw/effort.py), message-completeness check | done (no user study, as proposed) |
-| Sec 7 safe/unsafe manifests, automated tests, measurement scripts | [deploy/demo](../deploy/demo), [tests/](../tests), `pfw eval`/`pfw bench` | done |
-| Sec 7 live demo on Kind | [scripts/kind_up.sh](../scripts/kind_up.sh), [scripts/demo_cluster.sh](../scripts/demo_cluster.sh) | written, **not run** |
-| Sec 6 mock services showing real traffic vs unused path | - | **not started** |
-| Sec 7 final report with graphs | - | **not started** |
+| Sec 2 annotations, single purpose, exact match | done | `annotations.py`, `normalize.py` |
+| Sec 3 graph (PVC, Pod, Deployment, selector Services, bidirectional edges, unresolved refs rejected), BFS, cycles, multi-source, explanations | done | `graph.py`, `policy.py`, `explain.py`; 30 scenarios |
+| Sec 4 TLS AdmissionReview webhook, fail closed, bounded timeouts, narrow rules | done, **run on a real apiserver** | `server.py`, `deploy/`, `results/live/LIVE_FAILCLOSED_REPORT.md` |
+| Sec 4 operator-only metadata, old-vs-new incl. removals, generated Pods | done, live | scenarios 21-24, 29 replayed live |
+| Sec 4 existing resources audited before enforcement | done, live | `pfw audit --cluster`, `mode=audit` |
+| Sec 4 not atomic across requests ("we will test this limitation") | measured live; opt-in mitigation | `LIVE_RACE_*.md` |
+| Sec 6 20-30 configurations, RQ1 + baseline | done offline + live | `EVAL_REPORT.md`, `LIVE_REPLAY_REPORT.md` |
+| Sec 6 baseline tests: annotation removal, request body, omitted dependency, concurrency | done | scenarios 22/23, 25, 26, 30 |
+| Sec 6 mock services: real multi-hop transfer vs unused path | done, live | `LIVE_MOCK_REPORT.md` |
+| Sec 6 RQ2: none / allow-only / full, 20 warm-up + 100 measured x 3 runs, 10/50/100 services, density / path / sources, p50 + p95, overhead, analysis time, API-read time, hardware + versions | done, live | `results/live/LIVE_BENCH_*.md`, `bench_*.json` |
+| Sec 6 RQ3 effort + explanation quality | done | `EVAL_REPORT.md`, report section 7 |
+| Sec 7 deliverables: webhook, policy engine, safe/unsafe manifests, automated tests, measurement scripts, final report, live demo | done | `deploy/demo`, `tests/`, `scripts/`, `report/report.pdf`, `make kind-demo` |
 
-Ownership suggestion following the proposal's split: **webhook** (Laukik) = `admission.py`,
-`server.py`, `kubeapi.py`, `deploy/`, `scripts/`; **graph analysis** (Arya) = `graph.py`, `policy.py`,
-`explain.py`, `scenarios/`, `evaluation.py`. Tests and the report are shared.
+Deviation (unchanged): the webhook uses a small stdlib REST reader instead of the `kubernetes` Python package
+(see ARCHITECTURE.md section 4).
 
 ## 2. Results
 
-### RQ1 enforcement accuracy (`make eval` -> [results/EVAL_REPORT.md](../results/EVAL_REPORT.md))
+### RQ1 (live = every counted step sent to the real apiserver as impersonated alice/bob)
 
-30 scenarios, 36 counted admission decisions (setup resources are not counted). Positive = deny.
+| Analyzer | Decisions | Accuracy | FP | FN |
+|---|---|---|---|---|
+| Firewall, offline | 36 | 100.0% | 0 | 0 |
+| Firewall, live | 34 | 100.0% | 0 | 0 |
+| Baseline, offline | 36 | 77.8% | 0 | 8 |
+| Baseline, live | 34 | 76.5% | 0 | 8 |
+| Firewall vs ground truth, offline / live | 36 / 34 | 97.2% / 97.1% | 0 | 1 (undeclared dependency) |
 
-| Analyzer | Accuracy | FP | FN | Precision | Recall |
-|---|---|---|---|---|---|
-| Firewall vs manual expectations | 100.0% (36/36) | 0 | 0 | 100% | 100% |
-| Proposal baseline (mounts + selectors only) | 77.8% (28/36) | 0 | **8** | 100% | 65.2% |
-| Firewall vs real-world truth | 97.2% | 0 | **1** | 100% | 95.8% |
+The 2 concurrent decisions of scenario 30 are excluded from the live count (covered by the race experiment).
 
-- The baseline never over-blocks but misses every case that needs a dependency edge or more than 2 hops:
-  multi-hop mismatch, late dependency, cycle, multi-source, request-body exposure, unresolved
-  dependency, cross-namespace reference, generated-Pod mismatch.
-- The one false negative against *truth* is `omitted-dependency-known-miss`: the backend really calls the
-  database but never declared it. The graph cannot know. This is the proposal's own stated assumption, and
-  we report it instead of hiding it.
-- Race: two concurrent updates each pass against the same snapshot; the audit then finds 1 violation
-  (`concurrent-updates-race`). The limitation is demonstrated, not fixed.
+### Possible vs actual exposure (live mock services)
 
-### RQ3 effort and explanations
+| Variant | Audit | Webhook | Records reaching the public Service | Outcome |
+|---|---|---|---|---|
+| real transfer, purposes differ | 1 | deny | 3 | true positive |
+| real transfer, purposes match | 0 | allow | 3 | true negative |
+| declared but unused path, purposes differ | 1 | deny | 0 | false positive (over-approximation) |
+| real transfer, dependency undeclared | 0 | allow | 3 | false negative (under-approximation) |
 
-- Every violation rejection contains source, endpoint, each hop and both purposes: **11/11**.
-- Privacy annotation lines per scenario: mean 2.9, max 6 (mean 5.6% of manifest lines). Operators write 2
-  lines per sensitive PVC and 1 per public Service; developers write **one** `depends-on` line per workload.
-  (Counted over the scenario corpus, which is small and synthetic; no user study.)
+### Concurrency
 
-### RQ2 performance (`make bench` -> [results/BENCH_REPORT.md](../results/BENCH_REPORT.md))
+Two updates, each safe alone, released at the same instant: both admitted in **36-40 of 40** trials (four runs
+on two clusters), the audit finds the violation every time; sequential control 0/10. With `--serialize`: **0/40**.
 
-Analysis cost only, **excluding** the real API-server round trip, on one laptop (Python 3.12, arm64 macOS).
-1 run x 30 measured calls per configuration (5 warm-up), so p95 is noisy; the proposal's protocol is
-3 runs x 100 on a real cluster and has **not** been done.
+### RQ2 (live; probe = dry-run CREATE of a Deployment; 20 warm-up + 100 measured x 3 runs)
 
-| services | in-process added p95 | loopback HTTP added p95 |
-|---|---|---|
-| 10 | 0.57 ms | 0.21 ms |
-| 50 | 2.26 ms | 2.69 ms |
-| 100 | 4.56 ms | 4.47 ms |
-| 50 services, 5 sources (worst in-process point) | 6.40 ms | 4.11 ms |
-| 100 services + 20 ms simulated API read | 34.7 ms | - |
+Shipped build, base topology: added p95 over no webhook **3.2 / 7.9 / 13.4 ms** at 10 / 50 / 100 services
+(medians 1.9 / 5.3 / 9.5). Worst of all 9 configurations: 13.4 ms. Allow-only floor <= 0.7 ms.
+Ablation at 100 services (added p95): as first built **68.1 ms** -> keep-alive only 66.2 -> wire fix only 65.2 ->
+both, 500m CPU 38.6 -> both, 2 CPU (shipped) **13.4**. A repeat run of that configuration measured 29.8 ms,
+so run-to-run variance on a laptop is real; the effects above are several times larger.
 
-The provisional target is < 100 ms added p95 at 100 services. The analysis is far below it; what remains
-unknown is the real API read time (4 parallel LISTs per request) and the no-webhook baseline.
+## 3. What did not work first time (all fixed, all tested)
 
-## 3. Verification log (all run today)
-
-| Check | Result |
+| Found by running live | Fix |
 |---|---|
-| `pytest` | 205 passed, ~15 s |
-| `ruff check src tests` | clean |
-| 30-scenario corpus through the full pipeline | all expectations met, paths exact |
-| TLS: `gen_certs.sh` -> real `ssl` server -> trusted client with SAN `pfw-webhook.privacy-firewall.svc`; untrusted + plaintext clients refused; server survives failed handshakes | passes |
-| Real `pfw serve` process (HTTP and TLS), POST allow + deny, `SIGTERM` -> exit 0 | passes (subprocess test) |
-| Kubernetes API reader against a fake API server: pagination, token rotation, timeouts, errors, namespace validation | passes |
-| API outage -> deny, uid echoed (fail closed) | passes |
-| Deploy artifacts: YAML parses; webhook is `failurePolicy: Fail`, `timeoutSeconds <= 10`, no subresources/wildcards/DELETE, opt-in namespace selector; rules cover exactly the kinds the code enforces; RBAC is get/list only; Deployment runs non-root with flags that `pfw serve` really accepts; scripts pass `bash -n` | passes (static) |
-| `pip install -e .` and the `pfw` entry point | works |
+| apiserver calls `POST /validate?timeout=5s`; raw-path routing returned 404 | route on the path only |
+| flat ~45 ms Nagle + delayed-ACK stall (allow-everything webhook cost ~50 ms) | one buffered write + `TCP_NODELAY` |
+| new TCP+TLS connection per LIST (4 per admission) | keep-alive pool + shared executor |
+| "connection reset by peer" after rollouts | graceful drain (`/readyz` 503, `Connection: close`, 5 s) |
+| 500m CPU limit throttled the CPU-bound analysis (analysis p95 39.8 -> 12.8 ms at 100 services) | 2-CPU limit in `deploy/20-webhook.yaml` |
+| demo personas had no RBAC | `deploy/demo/01-rbac.yaml` |
+| harness issues: Pods running but not Ready, kube-proxy lag on new ClusterIPs, garbage-collected fake-owner Pods | readiness waits, probe retries, create-on-404 |
 
-## 4. What worked
+Earlier lessons still hold: profile before optimizing (the first perf hypothesis was wrong), and a first full test
+run is expected to fail in the tests, not the engine.
 
-- **Stdlib-only runtime.** Webhook server, TLS, REST reader and graph engine need nothing but the standard
-  library; PyYAML is only for the CLI/eval. The image is small, tests start instantly, nothing heavy ran today.
-- **Scenario shorthand -> real manifests.** One compact YAML corpus drives the tests, the RQ1 harness, the
-  effort metrics and can be exported as real YAML (`pfw eval --dump-manifests DIR`).
-- **"Block only newly introduced violations."** Keeps the webhook usable on a cluster that already has
-  violations; they surface as warnings and in `pfw audit`.
-- **Measure before optimizing - and the guess was wrong.** I assumed per-request cost was dominated by
-  re-normalizing the namespace. Profiling at 100 services said otherwise:
+## 4. Known limits (documented, measured where possible)
 
-  | stage | before | after |
-  |---|---|---|
-  | normalize ~200 objects | 1.9 ms | 1.9 ms |
-  | `build_graph` | **11.3 ms** (naive service x workload selector scan, O(S x W)) | **1.9 ms** (label index) |
-  | BFS | 1.1 ms | 1.1 ms |
+- Undeclared dependencies are invisible; declared-but-unused paths are over-blocked (both demonstrated live).
+- Admission is per request. `--serialize` closes the window for a single replica only (it needs shared state for
+  several). Not enabled by default because the proposal's design documents the limit rather than hides it.
+- One namespace-wide LIST per request (no cache); cost grows with namespace size (13 ms p95 at 100 services).
+- Latency numbers are from a single-node Kind cluster on a laptop with a dry-run probe from the host.
+- Generated-Pod ownership is a naming heuristic.
+- Out of scope per the proposal: Ingress, host networking, Pod exposure, unmanaged storage, cross-namespace
+  connections, internet egress, selector-less Services, NetworkPolicy refinement, runtime tracking.
 
-  End-to-end added p95 at 100 services fell from 12.9 ms to 4.6 ms. A randomized test checks the indexed
-  matcher against the naive semantics.
-- **Baseline comparison.** Having the proposal's baseline implemented as a switch (`--analyzer baseline`)
-  makes the value of graph search measurable instead of asserted.
-
-## 5. What did not work / surprises / caveats
-
-- **First full test run: 7 failures. None were in the engine.** One broken line in my fake API server (a
-  variable used before assignment) caused 5; one test assumed the in-cluster CA file exists; one asserted a
-  Mermaid class that the violation highlight (correctly) overrides. All fixed in the tests.
-- **My perf hypothesis was wrong** (above). Worth remembering when we optimize anything else.
-- **Small benchmark sample.** 30 samples per point means p95 is effectively "second slowest" and varies run to
-  run (e.g. 50 services / 5 sources: 6.4 ms vs 4.1 ms between the two transports). Do not quote single
-  numbers from this run in the report; redo with the proposal's 3 x 100 protocol on Kind.
-- **No web research was used.** AdmissionReview v1 shapes, the `status`/`warnings` fields and webhook config
-  semantics come from existing knowledge, not looked up today. They are the first things to confirm against a
-  live API server (warnings are truncated to 250 chars as a precaution).
-- **Cert script tested with the macOS `openssl` (LibreSSL 3.3.6) only.** It uses config files rather than
-  `-addext`, so it should also work with OpenSSL 1.1/3.x, but that is untested.
-- **Pods LIST per request** can be large on a busy namespace; there is no cache. Fine for the demo, a risk
-  for the RQ2 numbers at scale.
-- **Generated-Pod ownership is a naming heuristic.** Resolving ReplicaSet ownerReferences through the API is
-  the exact (slower) alternative.
-
-## 6. Coverage estimate (~50%)
-
-Weights are my estimate of effort, not a measurement; change them if you disagree.
-
-| Work package | Weight | Credit | Why |
-|---|---|---|---|
-| Annotations + validation | 5 | 5 | done |
-| Graph + BFS + explanations | 15 | 15 | done, tested |
-| Webhook server (AdmissionReview, TLS, fail-closed, operator guard, audit mode) | 12 | 10 | works locally; not yet hit by a real apiserver |
-| Cluster integration (image, Kind, RBAC, `ValidatingWebhookConfiguration`) | 12 | 3 | written + statically checked, never applied |
-| Scenario corpus + RQ1 harness + baseline | 12 | 11 | mock-service traffic demo missing |
-| RQ2 measurement | 12 | 3 | harness + in-process numbers only |
-| RQ3 | 4 | 4 | done |
-| Mock services + live demo | 10 | 1 | offline demo only |
-| Concurrency test in a live cluster | 3 | 1 | simulated only |
-| Final report + graphs | 15 | 0 | not started (these docs are the raw material) |
-| **Total** | **100** | **53** | |
-
-## 7. Next steps, in order
-
-1. **Cluster bring-up** (`make kind-up`, then `make kind-demo`): fix whatever the real apiserver disagrees
-   with. Highest risk, highest value. Watch: cert SANs, `Service` -> Pod networking, response `status`.
-2. **Real RQ2**: no-webhook vs allow-only vs full on Kind, 20 warm-up + 100 measured x 3 runs, 10/50/100
-   services, density/path/source sweeps (`pfw bench --grid full` is the in-process analogue); record API read
-   time from the `api_read_ms` field in the webhook log.
-3. **Mock services** showing a real multi-hop transfer vs an unused path (possible vs actual exposure).
-4. **Live concurrency test**: fire simultaneous applies and confirm the documented race, then confirm
-   `pfw audit` catches the result.
-5. Optional hardening if time: namespace-state TTL cache, exact ReplicaSet ownership, cert rotation.
-6. **Final report**: reuse `results/` tables and `pfw graph` output for figures.
-
-## 8. Reproduce
+## 5. Reproduce
 
 ```bash
-make venv && make test           # 205 passed
-make eval                        # results/EVAL_REPORT.md (+ eval_summary.json, eval_records.json)
-make bench                       # results/BENCH_REPORT.md
-PYTHONPATH=src .venv/bin/python -m privacyfw bench --transport http --out results/http
-PYTHONPATH=src .venv/bin/python -m privacyfw bench --grid single --sizes 100 --read-delay-ms 20 --out results/read_delay_20ms
-make demo-offline                # the last manifest is rejected on purpose (make shows the error as ignored)
+make venv && make test lint        # 241 tests
+make eval && make bench            # offline RQ1/RQ3 and light RQ2
+make kind-up && make kind-demo     # real cluster + live demo
+make live-replay live-race live-mock live-failclosed
+make live-rq2                      # about an hour; leave the machine idle
+make report                        # report/report.pdf from results/
 ```

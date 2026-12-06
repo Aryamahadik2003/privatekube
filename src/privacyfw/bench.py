@@ -193,6 +193,8 @@ def grid(kind: str, sizes: list[int]) -> list[dict[str, int]]:
     base = {"density": 2, "path_len": 5, "sources": 1}
     if kind == "single":
         return [{"n_services": sizes[-1], **base}]
+    if kind == "sizes":  # the base topology at each size (used by the live ablation)
+        return [{"n_services": n, **base} for n in sizes]
     if kind == "full":
         return [
             {"n_services": n, "density": d, "path_len": p, "sources": s}

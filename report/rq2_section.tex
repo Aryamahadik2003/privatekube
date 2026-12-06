@@ -1,0 +1,57 @@
+\section{RQ2: Performance Overhead}
+\begin{table}[t]
+\centering\footnotesize
+\input{generated/tab_rq2_scale.tex}
+\caption{Latency of the dry-run probe through the API server, in ms (shipped build, base topology: density 2,
+chain of 5, one source). ``Webhook-side'' is the webhook's own log for the same requests (p95).}\label{tab:rq2}
+\end{table}
+\paragraph{Headline.} With no webhook the probe takes about \NonePHundred{}~ms at p95. The complete firewall adds
+\AddedPTen{}, \AddedPFifty{} and \AddedPHundred{}~ms at p95 over no webhook at 10, 50 and 100 services
+(medians \AddedMedTen{}, \AddedMedFifty{} and \AddedMedHundred{}~ms; Table~\ref{tab:rq2}). The provisional target
+of 100~ms at 100 services is \TargetMet{} by a wide margin, and across all \NBenchConfigs{} configurations the worst
+added p95 is \WorstAdded{}~ms. The transport floor (allow-only minus none) is at most \TransportPHundred{}~ms, so the
+cost is the analysis: at 100 services the webhook spends \WhAnalysisPHundred{}~ms analysing and
+\ApiReadPHundred{}~ms reading the namespace (p95). The in-process benchmark (no API server) measured \InprocHundred{}~ms of added p95 at the
+same size, in line with the live analysis; the live total (\WhTotalPHundred{}~ms in the webhook's log) is larger
+because it adds the real API reads. The webhook-side total accounts for almost all of the \AddedPHundred{}~ms the client sees.
+
+\begin{figure}[t]
+\centering\includegraphics[width=0.98\columnwidth]{figures/rq2_scale.pdf}
+\caption{Round-trip latency by condition (dark: p50, light: p95).}\label{fig:rq2scale}
+\end{figure}
+
+\paragraph{Ablation: the first live build was 5$\times$ slower.} The build we first ran on the cluster added
+\AblLegacy{}~ms at p95 at 100 services (Table~\ref{tab:abl}, Figure~\ref{fig:abl}). An \emph{allow-only} webhook already
+cost \AblLegacyFloor{}~ms, independent of namespace size, while the webhook's own log showed it spent a few
+milliseconds. That flat gap is Nagle's algorithm meeting the peer's delayed ACK: response headers and body were
+two small writes. One buffered write plus \code{TCP\_NODELAY} brought the allow-only floor to
+\AblBothFloor{}~ms. Keep-alive connections to the API server alone barely helped while the floor was present
+(\AblKeepOnly{}~ms) and the wire fix alone left \AblNodelayOnly{}~ms, consistent with each admission still opening
+four new TLS connections to the API server; together they reach \AblBoth{}~ms. A remaining tail came from the pod's 500\,m CPU limit, which
+throttled the CPU-bound analysis (analysis p95 \AblCpuFiveAnalysis{}~ms); with a 2-CPU limit, the shipped
+configuration, the analysis p95 is \AblCpuTwoAnalysis{}~ms and the added p95 \AblCpuTwo{}~ms. A repeat run of the
+100-service configuration after that change measured 29.8~ms, so run-to-run variance on a laptop is real; every
+conclusion above is a difference of several times that noise.
+
+\begin{table}[t]
+\centering\footnotesize
+\input{generated/tab_ablation.tex}
+\caption{Ablation at 10/50/100 services (ms). Each row adds one change to the previous build; ``wire fix'' is one
+buffered write plus \code{TCP\_NODELAY}.}\label{tab:abl}
+\end{table}
+\begin{figure}[t]
+\centering\includegraphics[width=0.98\columnwidth]{figures/rq2_ablation.pdf}
+\caption{Added p95 latency by build and namespace size.}\label{fig:abl}
+\end{figure}
+
+\paragraph{Density, path length and sources.} At 50 services, the added p95 stays within a narrow band as density,
+chain length and the number of sensitive PVCs vary (Figure~\ref{fig:sweeps}); the cost grows with the
+amount of graph that is reachable and with the number of sources, as $O(s(|V|+|E|))$ predicts, but stays in the
+single-digit milliseconds at 50 services. Reading the whole namespace on every request is the dominant scaling
+risk (the webhook-side read p95 grows from \ApiReadPTen{} to \ApiReadPHundred{}~ms between 10 and 100 services), not the graph search.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/rq2_sweeps.pdf}
+\caption{One-factor-at-a-time sweeps at 50 services (full $-$ none and full $-$ allow-only, p95 ms).}\label{fig:sweeps}
+\end{figure}
+

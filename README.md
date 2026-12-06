@@ -13,18 +13,33 @@ Sensitive PVC -> db Deployment -> db Service -> backend Deployment -> public Ser
  (medical)                                                            (advertising)  => DENIED
 ```
 
-> **Status: foundation, ~50% of the proposal.** Policy engine, webhook, evaluation harness and
-> deploy artifacts exist and are tested locally. Nothing has been run against a real cluster yet.
-> Read [docs/PROGRESS.md](docs/PROGRESS.md) first for what is done, what worked, what did not.
+> **Status: complete against the proposal.** Policy engine, webhook, deployment on a real Kind cluster,
+> live evaluation (RQ1/RQ2/RQ3), mock-service demo, concurrency and fail-closed experiments, and the final
+> report are all built and run. Start with [docs/PROGRESS.md](docs/PROGRESS.md) (what was done, results,
+> what went wrong) and `report/report.pdf` (`make report`).
 
-## Quick start (light - no Docker, no cluster)
+## Quick start
+
+Offline (no Docker, no cluster):
 
 ```bash
-make venv          # one-off: .venv with PyYAML, pytest, ruff (small)
-make test          # 205 tests, ~15 s
+make venv          # one-off: .venv with PyYAML, pytest, ruff
+make test          # unit, scenario, TLS server, fake-apiserver, CLI and deploy checks
 make demo-offline  # safe manifests pass, the transitive mismatch is rejected with its path
 make eval          # RQ1/RQ3 over the 30-scenario corpus -> results/EVAL_REPORT.md
-make bench         # light RQ2 micro-benchmark          -> results/BENCH_REPORT.md
+```
+
+On a real cluster (Docker + Kind + kubectl):
+
+```bash
+make kind-up           # image, Kind cluster, certs, RBAC, webhook, ValidatingWebhookConfiguration (~40 s)
+make kind-demo         # live demo: operator/developer personas, allow + transitive deny with path
+make live-replay       # the 30 scenarios against the real apiserver (+ live baseline)
+make live-mock         # mock services: possible vs actual exposure
+make live-race         # concurrent updates: documented limitation vs --serialize
+make live-failclosed   # webhook down / cannot read the API
+make live-rq2          # latency campaign, about an hour, leave the machine idle
+make report            # figures + tables + report/report.pdf from results/
 ```
 
 Everything also works without `make`: `PYTHONPATH=src .venv/bin/python -m privacyfw --help`.
@@ -45,11 +60,12 @@ Public = Service of type `LoadBalancer` or `NodePort`. Only the operator group
 | Command | What it does |
 |---|---|
 | `pfw check PATH...` | apply manifests one by one through the full admission pipeline, offline |
-| `pfw audit PATH...` | audit a whole manifest set for violations and unresolved references |
+| `pfw audit PATH...` / `--cluster` | audit manifests, or every non-system namespace of the live cluster, for violations and unresolved references (run before enabling enforcement) |
 | `pfw graph PATH...` | print the graph as Mermaid or DOT, violation path highlighted |
 | `pfw eval` | run the scenario corpus, compare with the baseline, write `results/` |
 | `pfw bench` | light latency micro-benchmark (`--transport http`, `--read-delay-ms`, `--grid full`) |
-| `pfw serve` | run the HTTPS webhook (`--state kube` in a cluster, `--state memory` locally) |
+| `pfw serve` | run the HTTPS webhook (`--state kube` in a cluster, `--state memory` locally); opt-in `--serialize` closes the concurrency window |
+| `pfw live replay\|race\|mock\|failclosed\|bench` | experiments against a real Kind cluster, results in `results/live/` |
 
 ## Layout
 
@@ -58,11 +74,13 @@ src/privacyfw/   engine + webhook (stdlib-only runtime; PyYAML for CLI/eval)
   annotations.py normalize.py graph.py policy.py explain.py authz.py   <- the policy engine
   admission.py server.py kubeapi.py state.py                          <- the webhook
   scenarios.py evaluation.py effort.py bench.py builders.py viz.py audit.py manifests.py cli.py
+  livekube.py livetests.py livebench.py livereport.py mockservice.py                  <- live (real cluster) tooling
 scenarios/       30 scenario files (compact YAML -> real manifests) with manual expectations
 deploy/          namespace, RBAC, webhook Deployment/Service, ValidatingWebhookConfiguration, demo manifests
-scripts/         gen_certs.sh (works), kind_up.sh + demo_cluster.sh (written, NOT yet run)
-tests/           205 tests: unit, scenario corpus, HTTP/TLS server, fake API server, CLI, deploy checks
-results/         generated evaluation and benchmark reports
+scripts/         gen_certs.sh, kind_up.sh, demo_cluster.sh, redeploy.sh, live_rq2.sh, make_report.py
+tests/           unit, scenario corpus, HTTP/TLS server, keep-alive, serialize, fake API server, CLI, deploy checks
+results/         offline reports; results/live/ = real-cluster data and reports
+report/          final report (LaTeX, built from results/ by `make report`)
 docs/            PROGRESS.md (start here), ARCHITECTURE.md, DEMO.md
 ```
 

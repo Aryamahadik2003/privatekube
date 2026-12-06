@@ -1,0 +1,20 @@
+# Offline checks only (no Docker, no cluster): lint + the full unit/scenario/server test suite.
+# The live experiments need Kind and are run with `make live-all` (see README).
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -e . pytest ruff
+      - run: ruff check src tests
+      - run: pytest

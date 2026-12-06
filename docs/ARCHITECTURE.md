@@ -30,7 +30,8 @@ AdmissionReview v1
   |- not CREATE/UPDATE, subresource, unsupported kind/group, exempt namespace -> allow (no API read)
   |- 1. operator guard      non-operator changed sensitive/purpose on a PVC or Service? -> deny
   |- 2. normalize object    malformed sensitive/purpose/depends-on, missing purpose...   -> deny (no API read)
-  |- 3. read namespace      4 parallel LISTs: PVC, Pod, Service, Deployment
+  |- 3. read namespace      4 parallel LISTs: PVC, Pod, Service, Deployment (keep-alive connections);
+  |                         with --serialize also merges the "recently admitted" overlay
   |- 4. generated-Pod check Pod owned by a Deployment's ReplicaSet must carry the template's depends-on
   |- 5. graph(cluster + proposed object) -> BFS -> violations
   '- 6. deny if: own unresolved references, OR a violation that the *current* cluster does not already have
@@ -71,7 +72,8 @@ roll-out ("existing resources will be audited before enforcement").
    only needs four namespaced LISTs, so `kubeapi.py` uses `urllib` + in-cluster service-account credentials
    (pagination, rotating token, CA verification, bounded timeout). The runtime is stdlib-only, the image
    stays tiny and nothing heavy runs on a laptop. `ClusterState` is a one-method protocol, so the official
-   client is a drop-in if wanted. Tested against a fake API server on loopback (not against kube-apiserver).
+   client is a drop-in if wanted. Tested against a fake API server on loopback **and** against a real
+   kube-apiserver on Kind (`pfw live ...`).
 2. **Request-body exposure** is modelled as a sensitive workload declaring a dependency on a public Service
    (the dependency edge is bidirectional, so what it sends can reach that endpoint). Real payload inspection
    is out of scope.
@@ -81,8 +83,40 @@ roll-out ("existing resources will be audited before enforcement").
 | Limitation | Evidence |
 |---|---|
 | Declarations can be incomplete: an **undeclared** dependency is invisible | scenario `omitted-dependency-known-miss`; reported as the one false negative against ground truth |
-| **Races:** two simultaneous requests each see the same snapshot and both pass | scenario `concurrent-updates-race`: both admitted, `pfw audit` finds the combined violation. Admission is per-request, not a transaction. |
+| **Races:** two simultaneous requests each see the same snapshot and both pass | scenario `concurrent-updates-race` and `pfw live race`: on a real cluster both are admitted in 38/40 concurrent trials, `pfw audit` finds the combined violation every time. Admission is per-request, not a transaction. **Opt-in mitigation** `--serialize` (below): 0/40. |
 | Generated-Pod owner is found by name heuristic, not by resolving ReplicaSet ownerReferences | `graph.generated_owner` |
 | Per-request cost grows with namespace size (a namespace-wide LIST each time; no cache) | `docs/PROGRESS.md` benchmark; a TTL cache would trade staleness for latency |
 | Out of scope by design: Ingress, host networking, Pod exposure, unmanaged storage, internet egress, selector-less Services, `externalIPs`, NetworkPolicy refinement, runtime tracking | proposal section 5 |
 | A matching annotation does not prove the application uses data for that purpose | proposal section 2 |
+
+## 6. Webhook engineering found only by running on a real cluster
+
+The 205 offline tests were green; the first live run still exposed five problems. All are fixed, each has a
+regression test, and the ones that matter for RQ2 are measured by an ablation (`scripts/live_rq2.sh`).
+
+| # | Symptom on Kind | Cause | Fix |
+|---|---|---|---|
+| 1 | Every admission failed: "the server could not find the requested resource" | kube-apiserver calls `POST /validate?timeout=5s`; the router compared the raw path including the query string | route on `urlsplit(path).path` (`server.py`) |
+| 2 | An allow-everything webhook already cost ~50 ms p95 although the webhook itself spent ~6 ms | response headers and body left as two small TCP writes: Nagle + the peer's delayed ACK = a flat ~45 ms stall | one buffered write per response (`wbufsize = -1`) and `TCP_NODELAY`; `--legacy-wire` restores the bug for the ablation only |
+| 3 | `api_read_ms` of 8 ms to 90 ms for a tiny namespace | a new TCP + TLS connection per LIST (4 per admission) | keep-alive connection pool and a shared executor in `kubeapi.py` (`--no-api-keepalive` for the ablation) |
+| 4 | "connection reset by peer" right after a rollout | the pod exited instantly on SIGTERM while the apiserver still reused connections to it | graceful drain: `/readyz` fails, replies carry `Connection: close`, the pod keeps serving `PFW_DRAIN_SECONDS` (5) before exiting |
+| 5 | Impersonated personas were `Forbidden` | the demo had no RBAC for them | `deploy/demo/01-rbac.yaml` (a reusable ClusterRole; the live tools bind it per namespace) |
+
+### Concurrency mitigation (`--serialize`, opt-in)
+
+The proposal documents that simultaneous updates may each pass without seeing the other. `pfw live race` shows
+this is not a corner case: with two safe-alone updates released together, both are admitted in 38 of 40 trials.
+`Config(serialize=True)` evaluates requests of one namespace one at a time and remembers each admitted (non
+dry-run) object for `pending_ttl_s` (default 10 s) so the next request sees it before the apiserver has persisted
+it. Properties: it can only add denials, never remove them (a phantom entry - an object admitted here but
+rejected by another admission step - expires after the TTL); it needs a single webhook replica; DELETEs are not
+tracked (also conservative); dry-run requests are never remembered. Measured: 0/40 both-admitted.
+
+## 7. Live tooling (`pfw live ...`)
+
+| Command | What it does on the real cluster |
+|---|---|
+| `replay` | applies every counted step of the 30 scenarios as impersonated `alice` (operator) / `bob` (developer), compares with expectations and with the offline engine; `--with-baseline` redeploys the webhook with the baseline analyzer |
+| `race` | releases the two updates of `concurrent-updates-race` at the same instant, then audits the namespace |
+| `mock` | runs real mock services (a database serving synthetic records, a backend, a public Service) and compares audit, enforcement and the records that actually reach the public endpoint |
+| `bench` | none vs allow-only vs full webhook latency using server-side dry-run probes, interleaved conditions, a canary per condition switch, webhook-side timings from its structured log |

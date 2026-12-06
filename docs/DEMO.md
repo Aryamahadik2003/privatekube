@@ -1,8 +1,10 @@
-# Showing this (about 5 minutes)
+# Showing this (about 8 minutes)
 
-Everything in part A runs on the laptop with no Docker and no cluster.
+Part A needs nothing but Python. Part B needs Docker + Kind (`make kind-up`, about 40 s once the image is
+cached) and is the live demonstration the proposal promises: *Kubernetes accepting matching-purpose exposure and
+rejecting a transitive mismatch with an explanation.*
 
-## A. Works today
+## A. Offline (no Docker, no cluster)
 
 1. **The approach in one picture** - `pfw graph` prints Mermaid with the violating path in red:
 
@@ -10,17 +12,7 @@ Everything in part A runs on the laptop with no Docker and no cluster.
    PYTHONPATH=src .venv/bin/python -m privacyfw graph deploy/demo/safe deploy/demo/unsafe
    ```
 
-   Paste the output into any Mermaid viewer (e.g. mermaid.live).
-
-2. **Safe manifests pass, the transitive mismatch is rejected with its path:**
-
-   ```bash
-   make demo-offline
-   ```
-
-   Point at: five `[ALLOW]`, then `[DENY ] Service demo/ads` with the 4-hop path
-   `patients -> db -> Service db -> backend -> Service ads` and `"medical" != "advertising"`.
-   No single hop looks wrong; only the graph shows it.
+2. **Safe manifests pass, the transitive mismatch is rejected with its path:** `make demo-offline`
 
 3. **Why a graph and not just mounts + selectors** - the baseline accepts it:
 
@@ -28,31 +20,39 @@ Everything in part A runs on the laptop with no Docker and no cluster.
    PYTHONPATH=src .venv/bin/python -m privacyfw check --analyzer baseline deploy/demo/safe deploy/demo/unsafe
    ```
 
-4. **Evaluation** - `make eval`, open [results/EVAL_REPORT.md](../results/EVAL_REPORT.md): firewall 36/36
-   vs baseline 28/36, the 8 baseline misses, the one honest miss against ground truth.
+4. **Evaluation** - `make eval`, open [results/EVAL_REPORT.md](../results/EVAL_REPORT.md).
 
-5. **Operator guard** - a developer cannot create the annotated PVC:
+## B. On a real cluster
 
-   ```bash
-   PYTHONPATH=src .venv/bin/python -m privacyfw check --as developer deploy/demo/safe
-   ```
+```bash
+make kind-up        # image, Kind cluster, certs, RBAC, webhook, ValidatingWebhookConfiguration
+make kind-demo      # the live demo below, as alice (operator) and bob (developer)
+```
 
-6. **Cheap performance** - `make bench` (about 2 s): analysis adds about 4.6 ms p95 at 100 services.
+What to point at in `make kind-demo`:
 
-## B. Talking points (see [PROGRESS.md](PROGRESS.md) for detail)
+1. the operator creates the sensitive `patients` PVC and the approved `portal` Service (accepted);
+2. `kubectl apply` of `deploy/demo/unsafe/10-ads-lb.yaml` is **rejected by the apiserver** with
+   source, endpoint, the four-hop path and `"medical" != "advertising"`;
+3. the developer cannot drop the `sensitive` annotation (`UNAUTHORIZED_METADATA_CHANGE`).
+
+Then the three experiments that show what the system does and does not guarantee:
+
+```bash
+make live-replay    # the 30 scenarios against the real apiserver: 34/34, live baseline for contrast
+make live-mock      # mock services: possible vs actual exposure (TP, TN, FP, FN each demonstrated)
+make live-race      # concurrent updates: documented limitation (38/40 both admitted) vs --serialize (0/40)
+```
+
+Results land in [results/live/](../results/live). `make live-rq2` (about an hour, machine idle) re-runs the
+latency campaign; `make report` rebuilds the figures and `report/report.pdf` from `results/`.
+
+## C. Talking points
 
 - Approach: PVC annotations + selectors + declared dependencies -> directed graph -> BFS from every sensitive
   PVC -> reject only violations the request *introduces*, with source/path/endpoint/mismatch.
-- Worked: 100% on the 30-scenario corpus, baseline misses 8; explanations 11/11 complete; stdlib-only runtime;
-  profiling found and fixed a 6x slowdown in graph construction.
-- Did not / not yet: never run on a real cluster; latency is analysis-only; no mock-service traffic demo;
-  concurrency race is demonstrated but not solved; undeclared dependencies are invisible by design.
-
-## C. Cluster demo (written, NOT yet run - expect to debug)
-
-Needs Docker and Kind; this is the heavy part and was intentionally skipped.
-
-```bash
-make kind-up      # docker build, kind create, load image, certs, RBAC, webhook, ValidatingWebhookConfiguration
-make kind-demo    # operators/developers simulated with kubectl --as / --as-group
-```
+- Honest limits, each demonstrated rather than asserted: undeclared dependencies are invisible
+  (`undeclared-real-transfer`), a declared path that carries nothing is still rejected (`unused-path-mismatch`),
+  simultaneous requests can both pass (and the audit catches it).
+- Engineering lesson: five problems appeared only on a real cluster ([ARCHITECTURE.md](ARCHITECTURE.md) section 6),
+  one of them a flat 45 ms Nagle/delayed-ACK stall that no in-process benchmark could show.

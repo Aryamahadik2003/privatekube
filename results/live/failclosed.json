@@ -1,0 +1,51 @@
+{
+  "namespaces": [
+    "fc-enforced-235753",
+    "fc-free-235753"
+  ],
+  "checks": [
+    {
+      "name": "baseline: webhook healthy, harmless Service admitted in enforced namespace",
+      "ok": true,
+      "detail": "HTTP 201"
+    },
+    {
+      "name": "webhook down: request in the enforced namespace is rejected (fail closed)",
+      "ok": true,
+      "detail": "HTTP 500 in 0.01s"
+    },
+    {
+      "name": "webhook down: rejection is prompt (bounded timeout, 5 s webhook timeout)",
+      "ok": true,
+      "detail": "0.01s"
+    },
+    {
+      "name": "webhook down: a namespace that is not enforced is unaffected (narrow scope)",
+      "ok": true,
+      "detail": "HTTP 201"
+    },
+    {
+      "name": "webhook down: the default namespace is unaffected",
+      "ok": true,
+      "detail": "HTTP 201"
+    },
+    {
+      "name": "webhook restored: harmless Service admitted again",
+      "ok": true,
+      "detail": "HTTP 201"
+    },
+    {
+      "name": "API read forbidden: webhook answers deny (INTERNAL_ERROR), never allow",
+      "ok": true,
+      "detail": "HTTP 403: INTERNAL_ERROR: Service fc-enforced-235753/probe: policy analysis failed (KubeApiError: GET /api/v1/namespaces/fc-enforced-235753/persistentvolumeclaims -> HTTP 403); failing closed"
+    },
+    {
+      "name": "access restored: harmless Service admitted again",
+      "ok": true,
+      "detail": "HTTP 201"
+    }
+  ],
+  "down_enforced_seconds": 0.007,
+  "api_forbidden_message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nINTERNAL_ERROR: Service fc-enforced-235753/probe: policy analysis failed (KubeApiError: GET /api/v1/namespaces/fc-enforced-235753/persistentvolumeclaims -> HTTP 403); failing closed\n  fix: The webhook could not analyze this request and fails closed; retry.",
+  "all_ok": true
+}

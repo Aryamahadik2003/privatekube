@@ -170,3 +170,83 @@ def test_tls_untrusted_and_plaintext_clients_cannot_talk_to_the_server(seeded, c
         conn = http.client.HTTPSConnection("localhost", port, context=trusted, timeout=5)
         conn.request("GET", "/healthz")
         assert conn.getresponse().status == 200
+
+
+def test_validate_accepts_query_string_like_the_real_apiserver(seeded):
+    """kube-apiserver POSTs /validate?timeout=5s; this was a 404 on the first live Kind run."""
+    with running(seeded) as port:
+        ok = b.admission_review("CREATE", b.service("portal", type="LoadBalancer", selects="db",
+                                                    purpose="medical"), actor="operator")
+        status, body = post(port, ok, path="/validate?timeout=5s")
+        assert status == 200 and body["response"]["allowed"] is True
+        status, _ = post(port, ok, path="/other?x=/validate")
+        assert status == 404
+        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        conn.request("GET", "/healthz?probe=1")
+        assert conn.getresponse().status == 200
+
+
+def test_allow_only_endpoint_is_off_by_default_and_always_allows_when_enabled(seeded):
+    bad = b.admission_review("CREATE", b.service("ads", type="LoadBalancer", selects="db",
+                                                 purpose="advertising"), actor="operator")
+    with running(seeded) as port:
+        status, _ = post(port, bad, path="/allow")
+        assert status == 404
+    server = make_server(seeded, "127.0.0.1", 0, bench_endpoints=True)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        status, body = post(server.server_port, bad, path="/allow")
+        assert status == 200 and body["response"]["allowed"] is True
+        assert body["response"]["uid"] == bad["request"]["uid"]
+        status, _ = post(server.server_port, {"nope": 1}, path="/allow")
+        assert status == 400
+        status, body = post(server.server_port, bad)  # the real endpoint still denies
+        assert body["response"]["allowed"] is False
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_draining_fails_readiness_and_asks_clients_to_reconnect(seeded):
+    server = make_server(seeded, "127.0.0.1", 0)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        conn = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+        conn.request("GET", "/readyz")
+        r = conn.getresponse()
+        r.read()
+        assert r.status == 200 and r.getheader("Connection") != "close"
+        server.draining.set()
+        conn.request("GET", "/readyz")
+        r = conn.getresponse()
+        r.read()
+        assert r.status == 503 and r.getheader("Connection") == "close"
+        conn2 = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+        conn2.request("GET", "/healthz")  # liveness stays green while draining
+        r2 = conn2.getresponse()
+        r2.read()
+        assert r2.status == 200 and r2.getheader("Connection") == "close"
+        ok = b.admission_review("CREATE", b.service("portal", type="LoadBalancer", selects="db",
+                                                    purpose="medical"), actor="operator")
+        status, body = post(server.server_port, ok)  # in-flight work is still served
+        assert status == 200 and body["response"]["allowed"] is True
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_handler_sends_headers_and_body_in_one_segment_by_default(seeded):
+    """Regression for the ~45 ms Nagle/delayed-ACK stall found by the live RQ2 run."""
+    from privacyfw.server import _Handler
+
+    assert _Handler.wbufsize == -1 and _Handler.nodelay is True
+    fast = make_server(seeded, "127.0.0.1", 0)
+    legacy = make_server(seeded, "127.0.0.1", 0, legacy_wire=True)
+    try:
+        assert fast.RequestHandlerClass.wbufsize == -1 and fast.RequestHandlerClass.nodelay
+        assert legacy.RequestHandlerClass.wbufsize == 0 and not legacy.RequestHandlerClass.nodelay
+    finally:
+        fast.server_close()
+        legacy.server_close()

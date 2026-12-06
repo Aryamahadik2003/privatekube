@@ -1,0 +1,11 @@
+\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Variant & Audit & Webhook & Records & Outcome \\
+\midrule
+\texttt{\scriptsize real-multihop-mismatch} & 1 & deny & 3 & true positive \\
+\texttt{\scriptsize real-multihop-match} & 0 & allow & 3 & true negative \\
+\texttt{\scriptsize unused-path-mismatch} & 1 & deny & 0 & false positive \\
+\texttt{\scriptsize undeclared-real-transfer} & 0 & allow & 3 & false negative \\
+\bottomrule
+\end{tabular}

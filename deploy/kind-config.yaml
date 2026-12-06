@@ -1,5 +1,10 @@
 # Single-node Kind cluster: enough for the demo and light on a laptop.
+# maxPods is raised so the RQ2 benchmark can run 100 services (100 Pods) in one namespace.
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
   - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: KubeletConfiguration
+        maxPods: 250

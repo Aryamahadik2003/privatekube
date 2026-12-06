@@ -51,5 +51,7 @@ chmod 600 ca.key tls.key
 CA_BUNDLE="$(base64 < ca.crt | tr -d '\n')"
 sed "s|__CA_BUNDLE__|${CA_BUNDLE}|" "$ROOT/deploy/30-validating-webhook.yaml.tmpl" \
   > 30-validating-webhook.yaml
+sed "s|__CA_BUNDLE__|${CA_BUNDLE}|" "$ROOT/deploy/31-bench-allow-webhook.yaml.tmpl" \
+  > 31-bench-allow-webhook.yaml
 
-echo "wrote $OUT/{ca.crt,tls.crt,tls.key,30-validating-webhook.yaml}"
+echo "wrote $OUT/{ca.crt,tls.crt,tls.key,30-validating-webhook.yaml,31-bench-allow-webhook.yaml}"

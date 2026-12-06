@@ -25,9 +25,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0015,
-    "analysis_ms": 0.0607,
-    "total_ms": 0.0845
+    "api_read_ms": 0.0007,
+    "analysis_ms": 0.0245,
+    "total_ms": 0.0344
    }
   },
   {
@@ -67,9 +67,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
    "timings": {
-    "api_read_ms": 0.001,
-    "analysis_ms": 0.1693,
-    "total_ms": 0.1843
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0252,
+    "total_ms": 0.0302
    }
   },
   {
@@ -110,9 +110,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/portal (type NodePort, purpose \"Medical\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: \"medical\" != \"Medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/portal.",
    "timings": {
-    "api_read_ms": 0.0011,
-    "analysis_ms": 0.081,
-    "total_ms": 0.0963
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0208,
+    "total_ms": 0.0254
    }
   },
   {
@@ -152,9 +152,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISSING_ENDPOINT_PURPOSE: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose <none>)\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: the endpoint declares no purpose, source requires \"medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/portal.",
    "timings": {
-    "api_read_ms": 0.0009,
-    "analysis_ms": 0.056,
-    "total_ms": 0.0665
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.023,
+    "total_ms": 0.0273
    }
   },
   {
@@ -182,9 +182,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0009,
-    "analysis_ms": 0.0358,
-    "total_ms": 0.0458
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0152,
+    "total_ms": 0.0195
    }
   },
   {
@@ -212,9 +212,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0011,
-    "analysis_ms": 0.0509,
-    "total_ms": 0.0703
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0215,
+    "total_ms": 0.0277
    }
   },
   {
@@ -242,9 +242,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.001,
-    "analysis_ms": 0.0558,
-    "total_ms": 0.0672
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0253,
+    "total_ms": 0.0301
    }
   },
   {
@@ -286,9 +286,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/db\n      --[is depended on by]--> Deployment demo/backend\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
    "timings": {
-    "api_read_ms": 0.0009,
-    "analysis_ms": 0.0846,
-    "total_ms": 0.0958
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0335,
+    "total_ms": 0.0378
    }
   },
   {
@@ -331,9 +331,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/db\n      --[is depended on by]--> Deployment demo/backend\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
    "timings": {
-    "api_read_ms": 0.0011,
-    "analysis_ms": 0.0911,
-    "total_ms": 0.1031
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0382,
+    "total_ms": 0.0432
    }
   },
   {
@@ -361,9 +361,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0012,
-    "analysis_ms": 0.0755,
-    "total_ms": 0.0867
+    "api_read_ms": 0.0006,
+    "analysis_ms": 0.0336,
+    "total_ms": 0.039
    }
   },
   {
@@ -406,9 +406,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/a\n      --[selected by]--> Service demo/a\n      --[is depended on by]--> Deployment demo/b\n      --[selected by]--> Service demo/portal\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/portal.",
    "timings": {
-    "api_read_ms": 0.0013,
-    "analysis_ms": 0.142,
-    "total_ms": 0.1551
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0506,
+    "total_ms": 0.0558
    }
   },
   {
@@ -438,7 +438,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISSING_PURPOSE: PersistentVolumeClaim demo/patients: a sensitive PVC must declare exactly one non-empty privacy.example.org/purpose\n  fix: Ask an operator to add a single purpose to the PVC.",
    "timings": {
-    "total_ms": 0.0157
+    "total_ms": 0.0061
    }
   },
   {
@@ -468,7 +468,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nINVALID_PURPOSE: PersistentVolumeClaim demo/patients: privacy.example.org/purpose must name exactly one purpose, got a list: 'medical,billing'\n  fix: Use one purpose token such as `medical`; matching is case-sensitive.",
    "timings": {
-    "total_ms": 0.0142
+    "total_ms": 0.005
    }
   },
   {
@@ -497,7 +497,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nINVALID_SENSITIVE_ANNOTATION: PersistentVolumeClaim demo/patients: privacy.example.org/sensitive must be exactly \"true\" or \"false\" (got 'yes'); quote the value in YAML\n  fix: Set the annotation to exactly \"true\" or \"false\".",
    "timings": {
-    "total_ms": 0.013
+    "total_ms": 0.006
    }
   },
   {
@@ -540,9 +540,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/payments (purpose \"financial\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose \"medical\")\n  path:\n    PersistentVolumeClaim demo/payments\n      --[mounted by]--> Deployment demo/db2\n      --[selected by]--> Service demo/db2\n      --[is depended on by]--> Deployment demo/backend\n      --[selected by]--> Service demo/portal\n  mismatch: \"financial\" != \"medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"financial\" on Service demo/portal.",
    "timings": {
-    "api_read_ms": 0.0016,
-    "analysis_ms": 0.1764,
-    "total_ms": 0.1951
+    "api_read_ms": 0.0006,
+    "analysis_ms": 0.0729,
+    "total_ms": 0.0783
    }
   },
   {
@@ -571,9 +571,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0012,
-    "analysis_ms": 0.099,
-    "total_ms": 0.1107
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0429,
+    "total_ms": 0.0481
    }
   },
   {
@@ -600,9 +600,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0008,
-    "analysis_ms": 0.0312,
-    "total_ms": 0.0396
+    "api_read_ms": 0.0003,
+    "analysis_ms": 0.0133,
+    "total_ms": 0.0168
    }
   },
   {
@@ -631,9 +631,9 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNRESOLVED_SERVICE: Deployment demo/backend: declares a dependency on Service demo/ghost, which does not exist (create the Service first; it may select no Pods yet)\n  fix: Create the referenced Service first (it may select no Pods yet).",
    "timings": {
-    "api_read_ms": 0.0006,
-    "analysis_ms": 0.0154,
-    "total_ms": 0.0275
+    "api_read_ms": 0.0003,
+    "analysis_ms": 0.0057,
+    "total_ms": 0.0105
    }
   },
   {
@@ -662,9 +662,9 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNRESOLVED_PVC: Deployment demo/db: mounts PersistentVolumeClaim demo/missing, which does not exist (create the PVC first)\n  fix: Create the referenced PVC first.",
    "timings": {
-    "api_read_ms": 0.0006,
-    "analysis_ms": 0.012,
-    "total_ms": 0.0199
+    "api_read_ms": 0.0003,
+    "analysis_ms": 0.0054,
+    "total_ms": 0.0088
    }
   },
   {
@@ -694,9 +694,9 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nCROSS_NAMESPACE_REFERENCE: Deployment demo/backend: depends on Service other/db in another namespace; cross-namespace dependencies are out of scope and cannot be analyzed, so they are rejected\n  fix: Keep dependencies inside the workload's namespace.",
    "timings": {
-    "api_read_ms": 0.0004,
-    "analysis_ms": 0.0099,
-    "total_ms": 0.0187
+    "api_read_ms": 0.0003,
+    "analysis_ms": 0.0045,
+    "total_ms": 0.0085
    }
   },
   {
@@ -725,7 +725,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMALFORMED_DEPENDENCY: Deployment demo/backend: privacy.example.org/depends-on has an empty entry in 'demo/db,,demo/cache'; use a list like \"ns/service,ns/other\"\n  fix: Use a comma-separated list of namespace/service names.",
    "timings": {
-    "total_ms": 0.0163
+    "total_ms": 0.0064
    }
   },
   {
@@ -754,7 +754,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISPLACED_DEPENDENCY: Deployment demo/backend: privacy.example.org/depends-on is set on the Deployment's own metadata, which is not copied to Pods; move it to spec.template.metadata.annotations\n  fix: Put depends-on under spec.template.metadata.annotations.",
    "timings": {
-    "total_ms": 0.0092
+    "total_ms": 0.0037
    }
   },
   {
@@ -795,9 +795,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"advertising\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose \"medical\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: \"advertising\" != \"medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"advertising\" on Service demo/portal.",
    "timings": {
-    "api_read_ms": 0.0009,
-    "analysis_ms": 0.067,
-    "total_ms": 0.0812
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0269,
+    "total_ms": 0.0323
    }
   },
   {
@@ -827,7 +827,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: PersistentVolumeClaim demo/patients: user 'dev@example.org' is not an operator but removed privacy.example.org/sensitive (was 'true'); removed privacy.example.org/purpose (was 'medical')\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
    "timings": {
-    "total_ms": 0.0135
+    "total_ms": 0.0058
    }
   },
   {
@@ -857,7 +857,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: PersistentVolumeClaim demo/patients: user 'dev@example.org' is not an operator but changed privacy.example.org/purpose from 'medical' to 'advertising'\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
    "timings": {
-    "total_ms": 0.0114
+    "total_ms": 0.0052
    }
   },
   {
@@ -885,9 +885,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0009,
-    "analysis_ms": 0.021,
-    "total_ms": 0.0303
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0095,
+    "total_ms": 0.0138
    }
   },
   {
@@ -915,9 +915,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0008,
-    "analysis_ms": 0.0273,
-    "total_ms": 0.0377
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0114,
+    "total_ms": 0.016
    }
   },
   {
@@ -947,7 +947,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: Service demo/portal: user 'dev@example.org' is not an operator but added privacy.example.org/purpose='medical'\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
    "timings": {
-    "total_ms": 0.0103
+    "total_ms": 0.0046
    }
   },
   {
@@ -988,9 +988,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/analytics (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[depends on]--> Service demo/analytics\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/analytics.",
    "timings": {
-    "api_read_ms": 0.001,
-    "analysis_ms": 0.0705,
-    "total_ms": 0.0824
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0311,
+    "total_ms": 0.0362
    }
   },
   {
@@ -1018,9 +1018,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0008,
-    "analysis_ms": 0.0466,
-    "total_ms": 0.057
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0197,
+    "total_ms": 0.0248
    }
   },
   {
@@ -1061,9 +1061,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
    "timings": {
-    "api_read_ms": 0.0008,
-    "analysis_ms": 0.0434,
-    "total_ms": 0.052
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0193,
+    "total_ms": 0.0229
    }
   },
   {
@@ -1104,9 +1104,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
    "timings": {
-    "api_read_ms": 0.0008,
-    "analysis_ms": 0.0625,
-    "total_ms": 0.0719
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0269,
+    "total_ms": 0.0312
    }
   },
   {
@@ -1134,11 +1134,11 @@
     "GENERATED_POD_ANNOTATION_MISMATCH"
    ],
    "violations": [],
-   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nGENERATED_POD_ANNOTATION_MISMATCH: Pod demo/backend-6d9f7b8c5-x2x9z: Pod is owned by Deployment demo/backend but its depends-on [] differs from the template's [('demo', 'db')]\n  fix: Generated Pods must carry the Deployment template's depends-on annotation unchanged.",
+   "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nGENERATED_POD_ANNOTATION_MISMATCH: Pod demo/backend-6d9f7b8c5-x2x9z: Pod is owned by Deployment demo/backend but its depends-on [] differs from the template's [demo/db]\n  fix: Generated Pods must carry the Deployment template's depends-on annotation unchanged.",
    "timings": {
-    "api_read_ms": 0.0009,
-    "analysis_ms": 0.0515,
-    "total_ms": 0.0634
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0222,
+    "total_ms": 0.027
    }
   },
   {
@@ -1166,9 +1166,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0008,
-    "analysis_ms": 0.0387,
-    "total_ms": 0.0509
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0171,
+    "total_ms": 0.0225
    }
   },
   {
@@ -1196,9 +1196,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0013,
-    "analysis_ms": 0.0751,
-    "total_ms": 0.0888
+    "api_read_ms": 0.0006,
+    "analysis_ms": 0.3632,
+    "total_ms": 0.3695
    }
   },
   {
@@ -1226,9 +1226,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0011,
-    "analysis_ms": 1.0383,
-    "total_ms": 1.0518
+    "api_read_ms": 0.0006,
+    "analysis_ms": 0.0327,
+    "total_ms": 0.0394
    }
   },
   {
@@ -1271,9 +1271,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0009,
-    "analysis_ms": 0.0411,
-    "total_ms": 0.055
+    "api_read_ms": 0.0006,
+    "analysis_ms": 0.0177,
+    "total_ms": 0.0239
    }
   },
   {
@@ -1313,9 +1313,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
    "timings": {
-    "api_read_ms": 0.0012,
-    "analysis_ms": 0.074,
-    "total_ms": 0.0901
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.024,
+    "total_ms": 0.0293
    }
   },
   {
@@ -1356,9 +1356,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/portal (type NodePort, purpose \"Medical\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: \"medical\" != \"Medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/portal.",
    "timings": {
-    "api_read_ms": 0.0012,
-    "analysis_ms": 0.0675,
-    "total_ms": 0.0835
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.022,
+    "total_ms": 0.0267
    }
   },
   {
@@ -1398,9 +1398,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISSING_ENDPOINT_PURPOSE: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose <none>)\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: the endpoint declares no purpose, source requires \"medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/portal.",
    "timings": {
-    "api_read_ms": 0.0007,
-    "analysis_ms": 0.0554,
-    "total_ms": 0.0649
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0236,
+    "total_ms": 0.0276
    }
   },
   {
@@ -1428,9 +1428,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0007,
-    "analysis_ms": 0.0322,
-    "total_ms": 0.0408
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0124,
+    "total_ms": 0.0157
    }
   },
   {
@@ -1458,9 +1458,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0009,
-    "analysis_ms": 0.0387,
-    "total_ms": 0.0514
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0146,
+    "total_ms": 0.0194
    }
   },
   {
@@ -1488,9 +1488,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0008,
-    "analysis_ms": 0.0461,
-    "total_ms": 0.0573
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0201,
+    "total_ms": 0.025
    }
   },
   {
@@ -1518,9 +1518,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0011,
-    "analysis_ms": 0.046,
-    "total_ms": 0.0576
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0207,
+    "total_ms": 0.0258
    }
   },
   {
@@ -1549,9 +1549,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0011,
-    "analysis_ms": 0.0471,
-    "total_ms": 0.0586
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0218,
+    "total_ms": 0.0269
    }
   },
   {
@@ -1579,9 +1579,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0012,
-    "analysis_ms": 0.0683,
-    "total_ms": 0.0815
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0247,
+    "total_ms": 0.0296
    }
   },
   {
@@ -1610,9 +1610,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0011,
-    "analysis_ms": 0.0663,
-    "total_ms": 0.0777
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0254,
+    "total_ms": 0.0304
    }
   },
   {
@@ -1642,7 +1642,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISSING_PURPOSE: PersistentVolumeClaim demo/patients: a sensitive PVC must declare exactly one non-empty privacy.example.org/purpose\n  fix: Ask an operator to add a single purpose to the PVC.",
    "timings": {
-    "total_ms": 0.0124
+    "total_ms": 0.0045
    }
   },
   {
@@ -1672,7 +1672,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nINVALID_PURPOSE: PersistentVolumeClaim demo/patients: privacy.example.org/purpose must name exactly one purpose, got a list: 'medical,billing'\n  fix: Use one purpose token such as `medical`; matching is case-sensitive.",
    "timings": {
-    "total_ms": 0.0113
+    "total_ms": 0.0042
    }
   },
   {
@@ -1701,7 +1701,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nINVALID_SENSITIVE_ANNOTATION: PersistentVolumeClaim demo/patients: privacy.example.org/sensitive must be exactly \"true\" or \"false\" (got 'yes'); quote the value in YAML\n  fix: Set the annotation to exactly \"true\" or \"false\".",
    "timings": {
-    "total_ms": 0.012
+    "total_ms": 0.0041
    }
   },
   {
@@ -1730,9 +1730,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0013,
-    "analysis_ms": 0.0698,
-    "total_ms": 0.0815
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0299,
+    "total_ms": 0.0343
    }
   },
   {
@@ -1761,9 +1761,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0012,
-    "analysis_ms": 0.0716,
-    "total_ms": 0.0831
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0318,
+    "total_ms": 0.0368
    }
   },
   {
@@ -1790,9 +1790,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0008,
-    "analysis_ms": 0.0293,
-    "total_ms": 0.0369
+    "api_read_ms": 0.0003,
+    "analysis_ms": 0.0133,
+    "total_ms": 0.0165
    }
   },
   {
@@ -1819,9 +1819,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0005,
-    "analysis_ms": 0.0073,
-    "total_ms": 0.0169
+    "api_read_ms": 0.0003,
+    "analysis_ms": 0.0034,
+    "total_ms": 0.0076
    }
   },
   {
@@ -1850,9 +1850,9 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNRESOLVED_PVC: Deployment demo/db: mounts PersistentVolumeClaim demo/missing, which does not exist (create the PVC first)\n  fix: Create the referenced PVC first.",
    "timings": {
-    "api_read_ms": 0.0005,
-    "analysis_ms": 0.0108,
-    "total_ms": 0.018
+    "api_read_ms": 0.0003,
+    "analysis_ms": 0.005,
+    "total_ms": 0.0082
    }
   },
   {
@@ -1880,9 +1880,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0005,
-    "analysis_ms": 0.0066,
-    "total_ms": 0.0159
+    "api_read_ms": 0.0003,
+    "analysis_ms": 0.003,
+    "total_ms": 0.0065
    }
   },
   {
@@ -1911,7 +1911,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMALFORMED_DEPENDENCY: Deployment demo/backend: privacy.example.org/depends-on has an empty entry in 'demo/db,,demo/cache'; use a list like \"ns/service,ns/other\"\n  fix: Use a comma-separated list of namespace/service names.",
    "timings": {
-    "total_ms": 0.0121
+    "total_ms": 0.0049
    }
   },
   {
@@ -1940,7 +1940,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nMISPLACED_DEPENDENCY: Deployment demo/backend: privacy.example.org/depends-on is set on the Deployment's own metadata, which is not copied to Pods; move it to spec.template.metadata.annotations\n  fix: Put depends-on under spec.template.metadata.annotations.",
    "timings": {
-    "total_ms": 0.0074
+    "total_ms": 0.003
    }
   },
   {
@@ -1981,9 +1981,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"advertising\")\n  endpoint: Service demo/portal (type LoadBalancer, purpose \"medical\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/portal\n  mismatch: \"advertising\" != \"medical\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"advertising\" on Service demo/portal.",
    "timings": {
-    "api_read_ms": 0.0008,
-    "analysis_ms": 0.0595,
-    "total_ms": 0.071
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0265,
+    "total_ms": 0.0313
    }
   },
   {
@@ -2013,7 +2013,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: PersistentVolumeClaim demo/patients: user 'dev@example.org' is not an operator but removed privacy.example.org/sensitive (was 'true'); removed privacy.example.org/purpose (was 'medical')\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
    "timings": {
-    "total_ms": 0.0098
+    "total_ms": 0.0044
    }
   },
   {
@@ -2043,7 +2043,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: PersistentVolumeClaim demo/patients: user 'dev@example.org' is not an operator but changed privacy.example.org/purpose from 'medical' to 'advertising'\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
    "timings": {
-    "total_ms": 0.0093
+    "total_ms": 0.004
    }
   },
   {
@@ -2071,9 +2071,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0007,
-    "analysis_ms": 0.0185,
-    "total_ms": 0.0273
+    "api_read_ms": 0.0003,
+    "analysis_ms": 0.0087,
+    "total_ms": 0.0127
    }
   },
   {
@@ -2101,9 +2101,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0007,
-    "analysis_ms": 0.0257,
-    "total_ms": 0.0365
+    "api_read_ms": 0.0003,
+    "analysis_ms": 0.0111,
+    "total_ms": 0.0153
    }
   },
   {
@@ -2133,7 +2133,7 @@
    "violations": [],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nUNAUTHORIZED_METADATA_CHANGE: Service demo/portal: user 'dev@example.org' is not an operator but added privacy.example.org/purpose='medical'\n  fix: Only members of the configured operator group may change sensitivity or purpose annotations; ask an operator.",
    "timings": {
-    "total_ms": 0.0103
+    "total_ms": 0.0043
    }
   },
   {
@@ -2162,9 +2162,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0011,
-    "analysis_ms": 0.0375,
-    "total_ms": 0.0491
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0142,
+    "total_ms": 0.0185
    }
   },
   {
@@ -2192,9 +2192,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0009,
-    "analysis_ms": 0.0441,
-    "total_ms": 0.054
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0197,
+    "total_ms": 0.0243
    }
   },
   {
@@ -2235,9 +2235,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
    "timings": {
-    "api_read_ms": 0.0007,
-    "analysis_ms": 0.0431,
-    "total_ms": 0.0511
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.019,
+    "total_ms": 0.0225
    }
   },
   {
@@ -2278,9 +2278,9 @@
    ],
    "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim demo/patients (purpose \"medical\")\n  endpoint: Service demo/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim demo/patients\n      --[mounted by]--> Deployment demo/db\n      --[selected by]--> Service demo/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service demo/ads.",
    "timings": {
-    "api_read_ms": 0.0009,
-    "analysis_ms": 0.061,
-    "total_ms": 0.0702
+    "api_read_ms": 0.0005,
+    "analysis_ms": 0.0271,
+    "total_ms": 0.0312
    }
   },
   {
@@ -2308,9 +2308,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0008,
-    "analysis_ms": 0.0302,
-    "total_ms": 0.0386
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0122,
+    "total_ms": 0.0157
    }
   },
   {
@@ -2338,9 +2338,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.001,
-    "analysis_ms": 0.0327,
-    "total_ms": 0.0435
+    "api_read_ms": 0.0004,
+    "analysis_ms": 0.0142,
+    "total_ms": 0.0189
    }
   },
   {
@@ -2368,9 +2368,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0013,
-    "analysis_ms": 0.0673,
-    "total_ms": 0.0813
+    "api_read_ms": 0.0006,
+    "analysis_ms": 0.0288,
+    "total_ms": 0.0344
    }
   },
   {
@@ -2398,9 +2398,9 @@
    "violations": [],
    "message": "",
    "timings": {
-    "api_read_ms": 0.0013,
-    "analysis_ms": 0.064,
-    "total_ms": 0.0764
+    "api_read_ms": 0.0006,
+    "analysis_ms": 0.0267,
+    "total_ms": 0.032
    }
   },
   {
