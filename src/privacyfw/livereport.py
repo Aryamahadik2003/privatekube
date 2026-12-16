@@ -118,25 +118,32 @@ def render_mock(result: dict[str, Any]) -> str:
         "Each variant runs real mock services: a `db` serving synthetic records from the "
         "sensitive PVC, a `backend`, and a public `ads` Service. Three independent answers are "
         "compared: what a graph **audit** of the observed namespace reports, what the webhook "
-        "**decides** when the same manifests are applied to an enforced namespace, and how many "
-        "sensitive records **actually** reach the public Service when it is called.",
+        "**decides** when the same manifests are applied to an enforced namespace, and what "
+        "**actually** reaches the public Service when it is called.",
         "",
         "| Variant | Story | Audit violations | Firewall decision | Records at public Service "
-        "| Outcome |",
-        "|---|---|---|---|---|---|",
+        "| Public payload | DB public requests | Outcome | Verified |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for v in result["variants"]:
         lines.append(
             f"| `{v['name']}` | {v['story']} | {len(v['audit_violations'])} "
             f"| {v['firewall_decision']} | {v['actual_records_at_public_service']} "
-            f"| {v['classification']} |"
+            f"| {', '.join(v.get('public_data_at_public_service', [])) or '—'} "
+            f"| {v.get('db_stats', {}).get('public_requests', 0)} "
+            f"| {v['classification']} | {v.get('validated', 'n/a')} |"
         )
     lines += [
         "",
-        "- *possible* exposure = a path exists in the declared graph; *actual* exposure = data "
-        "really moved. The firewall decides on the first; the mock traffic measures the second.",
+        "- *Possible* exposure = a path exists in the declared graph; *actual sensitive-record* "
+        "exposure = a synthetic patient record reached the public endpoint. The firewall decides "
+        "on the first; the mock traffic measures the second.",
         "- `unused-path-mismatch` is the proposal's stated over-approximation: a path that "
         "carries no data is still rejected.",
+        "- `public-only-used-path` calls the database's `/public` endpoint and returns its "
+        "fixed public catalog. The database counts the request, while no patient record is "
+        "served or exported. The webhook still denies the declared path. This is a controlled "
+        "mock, not proof about arbitrary application filters.",
         "- `undeclared-real-transfer` is the stated under-approximation: an undeclared "
         "dependency is invisible to a declaration-based graph.",
         "",

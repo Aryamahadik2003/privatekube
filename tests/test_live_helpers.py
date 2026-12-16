@@ -125,9 +125,10 @@ def test_webhook_side_drops_warmup_when_counts_line_up():
     assert _webhook_side([], "ns", 1, 1, 1) == {}
 
 
-def test_mock_variants_cover_all_four_outcomes_and_manifests_are_valid():
+def test_mock_variants_cover_all_five_outcomes_and_manifests_are_valid():
     names = {v["name"] for v in MOCK_VARIANTS}
-    assert len(names) == 4
+    assert len(names) == 5
+    assert "public-only-used-path" in names
     for v in MOCK_VARIANTS:
         manifests = _mock_manifests("ns", v)
         assert manifests[-1][0]["kind"] == "Service"          # the decision under test
@@ -151,6 +152,8 @@ def test_mockservice_serves_records_and_forwards_only_when_active(monkeypatch):
     db, db_url = serve(RECORDS=3, NAME="db")
     try:
         assert len(get(db_url + "/records")["records"]) == 3
+        assert get(db_url + "/public") == {"records": [],
+                                           "public_data": "PUBLIC-CATALOG-V1"}
         # module-level config is shared in-process, so RECORDS stays 3 for the db handler
         be, be_url = serve(NAME="backend", ACTIVE=True, UPSTREAMS=[db_url + "/records"])
         try:
@@ -158,6 +161,16 @@ def test_mockservice_serves_records_and_forwards_only_when_active(monkeypatch):
         finally:
             be.shutdown()
             be.server_close()
+        public_backend, public_url = serve(NAME="backend", ACTIVE=True,
+                                           UPSTREAMS=[db_url + "/public"])
+        try:
+            public_export = get(public_url + "/export")
+            assert public_export["records"] == []
+            assert public_export["public_data"] == ["PUBLIC-CATALOG-V1"]
+            assert mockservice.STATS["public_requests"] > 0
+        finally:
+            public_backend.shutdown()
+            public_backend.server_close()
         monkeypatch.setitem(mockservice.STATS, "upstream_calls", 0)  # counters are process-wide
         idle, idle_url = serve(ACTIVE=False, NAME="idle", UPSTREAMS=[db_url + "/records"])
         try:

@@ -302,6 +302,10 @@ MOCK_VARIANTS: list[dict[str, Any]] = [
     {"name": "unused-path-mismatch",
      "story": "backend declares db but never calls it at runtime; public Service mismatches",
      "declared": True, "active": False, "endpoint_purpose": "advertising"},
+    {"name": "public-only-used-path",
+     "story": "backend calls db's public-only endpoint; no patient record reaches ads",
+     "declared": True, "active": True, "upstream_path": "public",
+     "endpoint_purpose": "advertising"},
     {"name": "undeclared-real-transfer",
      "story": "backend really calls db but never declared it (the documented false negative)",
      "declared": False, "active": True, "endpoint_purpose": "advertising"},
@@ -317,7 +321,8 @@ def _mock_manifests(ns: str, variant: dict[str, Any]) -> list[tuple[dict, str]]:
         (_mock_deployment("db", ns, records=3, pvcs=("patients",)), "developer"),
         (b.service("db", ns, selects="db", port=MOCK_PORT), "developer"),
         (_mock_deployment("backend", ns, active=variant["active"], depends_on=backend_deps,
-                          upstreams=(f"http://db:{MOCK_PORT}/records",)), "developer"),
+                          upstreams=(f"http://db:{MOCK_PORT}/{variant.get('upstream_path', 'records')}",)),
+         "developer"),
         (b.service("ads", ns, type="LoadBalancer", selects="backend",
                    purpose=variant["endpoint_purpose"], port=MOCK_PORT), "operator"),
     ]
@@ -378,7 +383,7 @@ def run_mock_demo(kc: KubeClient, log: Callable[[str], None] = print) -> dict[st
             # a path that never carries data (unused dependency) stays at 0 for every probe.
             for attempts in range(1, 41):
                 got = _proxy_get(kc, obs_ns, "ads", "export")
-                if got.get("records") and attempts >= 1:
+                if got.get("records") or got.get("public_data"):
                     break
                 if attempts >= 4 and not variant["active"]:
                     break
@@ -387,16 +392,35 @@ def run_mock_demo(kc: KubeClient, log: Callable[[str], None] = print) -> dict[st
         recs = got.get("records", []) if isinstance(got, dict) else []
         row["actual_records_at_public_service"] = len(recs)
         row["actual_sample"] = recs[:1]
+        row["public_data_at_public_service"] = got.get("public_data", [])
+        row["db_stats"] = _proxy_get(kc, obs_ns, "db", "stats") if ready else {}
+        row["backend_stats"] = _proxy_get(kc, obs_ns, "ads", "stats") if ready else {}
         row["actual_exposure"] = len(recs) > 0
+        if variant["name"] == "public-only-used-path":
+            row["validated"] = (
+                row["firewall_decision"] == "deny" and bool(row["audit_violations"])
+                and len(recs) == 0
+                and row["public_data_at_public_service"] == ["PUBLIC-CATALOG-V1"]
+                and row["db_stats"].get("public_requests", 0) > 0
+                and row["db_stats"].get("served_records", 0) == 0
+                and row["backend_stats"].get("upstream_calls", 0) > 0
+            )
+        else:
+            row["validated"] = ready and row["firewall_decision"] == (
+                "deny" if variant["endpoint_purpose"] != "medical" and variant["declared"]
+                else "allow"
+            ) and len(recs) == (3 if variant["active"] else 0)
         results.append(row)
         log(f"  {variant['name']:28s} firewall={row['firewall_decision']:5s} "
-            f"audit_violations={len(report.violations)}  actual_records={len(recs)}")
+            f"audit_violations={len(report.violations)}  actual_records={len(recs)} "
+            f"validated={row['validated']}")
     for row in results:
         decision_deny = row["firewall_decision"] == "deny"
         policy_unsafe = row["actual_exposure"] and row["endpoint_purpose"] != "medical"
         row["classification"] = (
             "true positive" if decision_deny and policy_unsafe else
-            "false positive (possible path, no actual transfer)"
+            ("false positive (used path, public-only payload)" if row["name"] ==
+             "public-only-used-path" else "false positive (possible path, no actual transfer)")
             if decision_deny and not row["actual_exposure"] else
             "false negative (undeclared dependency)" if (not decision_deny) and policy_unsafe else
             "true negative"

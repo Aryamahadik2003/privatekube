@@ -11,7 +11,7 @@ One tiny stdlib HTTP server, configured by environment variables, plays every ro
                  (a declared-but-unused dependency)
   PORT           listen port (default 8080)
 
-Endpoints: GET /records, GET /export, GET /stats (counters), GET /healthz.
+Endpoints: GET /records, GET /public, GET /export, GET /stats (counters), GET /healthz.
 Every record is clearly synthetic (``SYNTHETIC-PATIENT-0001``): no real data is ever involved.
 Outbound calls and the number of records seen are counted, so the experiment can prove whether
 sensitive records *actually* reached the public endpoint, independent of what the graph predicts.
@@ -34,7 +34,8 @@ PORT = int(os.environ.get("PORT", "8080"))
 
 _lock = threading.Lock()
 STATS = {"name": NAME, "served_records": 0, "upstream_calls": 0, "records_received": 0,
-         "exports": 0}
+         "public_requests": 0, "exports": 0}
+PUBLIC_CATALOG = "PUBLIC-CATALOG-V1"  # static, independent of the patient records
 
 
 def _records() -> list[dict]:
@@ -42,10 +43,11 @@ def _records() -> list[dict]:
             for i in range(1, RECORDS + 1)]
 
 
-def _fetch(url: str) -> list[dict]:
+def _fetch(url: str) -> tuple[list[dict], str | None]:
     with urllib.request.urlopen(url, timeout=3) as resp:  # noqa: S310 - cluster-internal http
         body = json.loads(resp.read())
-    return list(body.get("records", []))
+    public = body.get("public_data")
+    return list(body.get("records", [])), public if isinstance(public, str) else None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -74,14 +76,22 @@ class Handler(BaseHTTPRequestHandler):
             with _lock:
                 STATS["served_records"] += len(recs)
             self._send(200, {"records": recs})
+        elif path == "/public":
+            with _lock:
+                STATS["public_requests"] += 1
+            self._send(200, {"records": [], "public_data": PUBLIC_CATALOG})
         elif path == "/export":
             received: list[dict] = []
+            public_data: list[str] = []
             if ACTIVE:
                 for target in UPSTREAMS:  # real runtime dependencies
                     with _lock:
                         STATS["upstream_calls"] += 1
                     try:
-                        received += _fetch(target)
+                        recs, public = _fetch(target)
+                        received += recs
+                        if public is not None:
+                            public_data.append(public)
                     except OSError as exc:
                         print(json.dumps({"event": "upstream_error", "target": target,
                                           "error": str(exc)}), flush=True)
@@ -90,7 +100,8 @@ class Handler(BaseHTTPRequestHandler):
                 STATS["records_received"] += len(received)
             print(json.dumps({"event": "export", "name": NAME, "records": len(received)}),
                   flush=True)
-            self._send(200, {"records": received, "served_by": NAME})
+            self._send(200, {"records": received, "public_data": public_data,
+                             "served_by": NAME})
         else:
             self._send(404, {"error": "not found"})
 

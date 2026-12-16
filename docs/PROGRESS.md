@@ -21,7 +21,9 @@ truth this is a conservative false positive. Offline graph-policy accuracy is 37
 payload truth is 35/37 (one false positive and the previously measured undeclared-dependency false negative).
 The fresh 35-decision live replay covers this case: the firewall denies it, so its live accuracy against
 stipulated payload truth is 33/35 (one conservative false positive and one undeclared-dependency false
-negative). The four-variant mock experiment predates this case and has not been rerun.
+negative). A fresh five-variant mock experiment also demonstrates a used database path carrying only
+static public data: one successful `/public` request, zero patient records served or exported, and a
+webhook denial. This is a controlled runtime example, not a proof about arbitrary application filters.
 
 **Generated-Pod hardening (2026-12-16):** Admission now checks a Deployment-generated Pod's PVC mounts and
 routing labels as well as its dependencies. Divergent Pods remain visible to graph audits; Pods selected by
@@ -69,6 +71,7 @@ The 2 concurrent decisions of scenario 30 are excluded from the live count (cove
 | real transfer, purposes differ | 1 | deny | 3 | true positive |
 | real transfer, purposes match | 0 | allow | 3 | true negative |
 | declared but unused path, purposes differ | 1 | deny | 0 | false positive (over-approximation) |
+| used `/public` database path, purposes differ | 1 | deny | 0; fixed public catalog returned | false positive (used path, public-only payload) |
 | real transfer, dependency undeclared | 0 | allow | 3 | false negative (under-approximation) |
 
 ### Concurrency

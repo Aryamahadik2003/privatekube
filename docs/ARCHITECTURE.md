@@ -88,7 +88,7 @@ roll-out ("existing resources will be audited before enforcement").
 | Per-request cost grows with namespace size (a namespace-wide LIST each time; no cache) | `docs/PROGRESS.md` benchmark; a TTL cache would trade staleness for latency |
 | Out of scope by design: Ingress, host networking, Pod exposure, unmanaged storage, internet egress, selector-less Services, `externalIPs`, NetworkPolicy refinement, runtime tracking | proposal section 5 |
 | A matching annotation does not prove the application uses data for that purpose | proposal section 2 |
-| A database-to-ads path can carry only public fields or aggregates | `public-only-database-flow-known-overblock` stipulates a used path with a public-only payload. The graph still denies it because it only knows resource reachability. This is a conservative false positive against payload truth; unlike the live `unused-path-mismatch` demo, the edge may be used. Separate public data into a non-sensitive store and exporter to remove the sensitive path. A trusted, verifiable declassification mechanism is future work. |
+| A database-to-ads path can carry only public fields or aggregates | `public-only-database-flow-known-overblock` stipulates a public-only payload. The live `public-only-used-path` mock independently calls the database's `/public` endpoint and observes a fixed catalog at ads with zero patient records. The graph still denies both because it only knows resource reachability. Separate public data into a non-sensitive store and exporter to remove the sensitive path. A trusted, verifiable declassification mechanism is future work. |
 
 ## 6. Webhook engineering found only by running on a real cluster
 

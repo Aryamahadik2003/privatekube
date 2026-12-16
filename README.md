@@ -67,6 +67,8 @@ sensitive database but sends only public aggregates to ads, the firewall still d
 public Service. Scenario `public-only-database-flow-known-overblock` records this conservative
 false positive against its stipulated payload truth. To admit such a design with the current system,
 separate the public data into a non-sensitive store and exporter so the sensitive PVC has no path to ads.
+The live `public-only-used-path` mock additionally calls the database's `/public` endpoint and observes
+the fixed public catalog at ads with zero patient records; the webhook still denies that path.
 
 Deployment-generated Pods are checked against their template's dependencies, PVC mounts and routing
 labels. A Pod that differs stays visible to the graph audit and is denied on admission. Services that

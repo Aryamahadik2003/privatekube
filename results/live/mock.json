@@ -6,8 +6,8 @@
       "declared": true,
       "active": true,
       "endpoint_purpose": "advertising",
-      "observe_ns": "mock-obs-real-multihop-mismatch-235639",
-      "enforce_ns": "mock-enf-real-multihop-mismatch-235639",
+      "observe_ns": "mock-obs-real-multihop-mismatch-021428",
+      "enforce_ns": "mock-enf-real-multihop-mismatch-021428",
       "enforcement": [
         {
           "resource": "PersistentVolumeClaim/patients",
@@ -37,20 +37,20 @@
           "resource": "Service/ads",
           "allowed": false,
           "status": 403,
-          "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim mock-enf-real-multihop-mismatch-235639/patients (purpose \"medical\")\n  endpoint: Service mock-enf-real-multihop-mismatch-235639/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim mock-enf-real-multihop-mismatch-235639/patients\n      --[mounted by]--> Deployment mock-enf-real-multihop-mismatch-235639/db\n      --[selected by]--> Service mock-enf-real-multihop-mismatch-235639/db\n      --[is depended on by]--> Deployment mock-enf-real-multihop-mismatch-235639/backend\n      --[selected by]--> Service mock-enf-real-multihop-mismatch-235639/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service mock-enf-real-multihop-mismatch-235639/ads."
+          "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim mock-enf-real-multihop-mismatch-021428/patients (purpose \"medical\")\n  endpoint: Service mock-enf-real-multihop-mismatch-021428/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim mock-enf-real-multihop-mismatch-021428/patients\n      --[mounted by]--> Deployment mock-enf-real-multihop-mismatch-021428/db\n      --[selected by]--> Service mock-enf-real-multihop-mismatch-021428/db\n      --[is depended on by]--> Deployment mock-enf-real-multihop-mismatch-021428/backend\n      --[selected by]--> Service mock-enf-real-multihop-mismatch-021428/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service mock-enf-real-multihop-mismatch-021428/ads."
         }
       ],
       "firewall_decision": "deny",
       "audit_violations": [
         {
-          "source": "mock-obs-real-multihop-mismatch-235639/patients",
-          "endpoint": "mock-obs-real-multihop-mismatch-235639/ads",
+          "source": "mock-obs-real-multihop-mismatch-021428/patients",
+          "endpoint": "mock-obs-real-multihop-mismatch-021428/ads",
           "path": [
-            "mock-obs-real-multihop-mismatch-235639/patients",
-            "mock-obs-real-multihop-mismatch-235639/db",
-            "mock-obs-real-multihop-mismatch-235639/db",
-            "mock-obs-real-multihop-mismatch-235639/backend",
-            "mock-obs-real-multihop-mismatch-235639/ads"
+            "mock-obs-real-multihop-mismatch-021428/patients",
+            "mock-obs-real-multihop-mismatch-021428/db",
+            "mock-obs-real-multihop-mismatch-021428/db",
+            "mock-obs-real-multihop-mismatch-021428/backend",
+            "mock-obs-real-multihop-mismatch-021428/ads"
           ]
         }
       ],
@@ -64,7 +64,25 @@
           "source": "db"
         }
       ],
+      "public_data_at_public_service": [],
+      "db_stats": {
+        "name": "db",
+        "served_records": 3,
+        "upstream_calls": 0,
+        "records_received": 0,
+        "public_requests": 0,
+        "exports": 0
+      },
+      "backend_stats": {
+        "name": "backend",
+        "served_records": 0,
+        "upstream_calls": 2,
+        "records_received": 3,
+        "public_requests": 0,
+        "exports": 2
+      },
       "actual_exposure": true,
+      "validated": true,
       "classification": "true positive"
     },
     {
@@ -73,8 +91,8 @@
       "declared": true,
       "active": true,
       "endpoint_purpose": "medical",
-      "observe_ns": "mock-obs-real-multihop-match-235639",
-      "enforce_ns": "mock-enf-real-multihop-match-235639",
+      "observe_ns": "mock-obs-real-multihop-match-021428",
+      "enforce_ns": "mock-enf-real-multihop-match-021428",
       "enforcement": [
         {
           "resource": "PersistentVolumeClaim/patients",
@@ -119,7 +137,25 @@
           "source": "db"
         }
       ],
+      "public_data_at_public_service": [],
+      "db_stats": {
+        "name": "db",
+        "served_records": 3,
+        "upstream_calls": 0,
+        "records_received": 0,
+        "public_requests": 0,
+        "exports": 0
+      },
+      "backend_stats": {
+        "name": "backend",
+        "served_records": 0,
+        "upstream_calls": 2,
+        "records_received": 3,
+        "public_requests": 0,
+        "exports": 2
+      },
       "actual_exposure": true,
+      "validated": true,
       "classification": "true negative"
     },
     {
@@ -128,8 +164,8 @@
       "declared": true,
       "active": false,
       "endpoint_purpose": "advertising",
-      "observe_ns": "mock-obs-unused-path-mismatch-235639",
-      "enforce_ns": "mock-enf-unused-path-mismatch-235639",
+      "observe_ns": "mock-obs-unused-path-mismatch-021428",
+      "enforce_ns": "mock-enf-unused-path-mismatch-021428",
       "enforcement": [
         {
           "resource": "PersistentVolumeClaim/patients",
@@ -159,20 +195,20 @@
           "resource": "Service/ads",
           "allowed": false,
           "status": 403,
-          "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim mock-enf-unused-path-mismatch-235639/patients (purpose \"medical\")\n  endpoint: Service mock-enf-unused-path-mismatch-235639/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim mock-enf-unused-path-mismatch-235639/patients\n      --[mounted by]--> Deployment mock-enf-unused-path-mismatch-235639/db\n      --[selected by]--> Service mock-enf-unused-path-mismatch-235639/db\n      --[is depended on by]--> Deployment mock-enf-unused-path-mismatch-235639/backend\n      --[selected by]--> Service mock-enf-unused-path-mismatch-235639/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service mock-enf-unused-path-mismatch-235639/ads."
+          "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim mock-enf-unused-path-mismatch-021428/patients (purpose \"medical\")\n  endpoint: Service mock-enf-unused-path-mismatch-021428/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim mock-enf-unused-path-mismatch-021428/patients\n      --[mounted by]--> Deployment mock-enf-unused-path-mismatch-021428/db\n      --[selected by]--> Service mock-enf-unused-path-mismatch-021428/db\n      --[is depended on by]--> Deployment mock-enf-unused-path-mismatch-021428/backend\n      --[selected by]--> Service mock-enf-unused-path-mismatch-021428/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service mock-enf-unused-path-mismatch-021428/ads."
         }
       ],
       "firewall_decision": "deny",
       "audit_violations": [
         {
-          "source": "mock-obs-unused-path-mismatch-235639/patients",
-          "endpoint": "mock-obs-unused-path-mismatch-235639/ads",
+          "source": "mock-obs-unused-path-mismatch-021428/patients",
+          "endpoint": "mock-obs-unused-path-mismatch-021428/ads",
           "path": [
-            "mock-obs-unused-path-mismatch-235639/patients",
-            "mock-obs-unused-path-mismatch-235639/db",
-            "mock-obs-unused-path-mismatch-235639/db",
-            "mock-obs-unused-path-mismatch-235639/backend",
-            "mock-obs-unused-path-mismatch-235639/ads"
+            "mock-obs-unused-path-mismatch-021428/patients",
+            "mock-obs-unused-path-mismatch-021428/db",
+            "mock-obs-unused-path-mismatch-021428/db",
+            "mock-obs-unused-path-mismatch-021428/backend",
+            "mock-obs-unused-path-mismatch-021428/ads"
           ]
         }
       ],
@@ -180,8 +216,108 @@
       "probe_attempts": 4,
       "actual_records_at_public_service": 0,
       "actual_sample": [],
+      "public_data_at_public_service": [],
+      "db_stats": {
+        "name": "db",
+        "served_records": 0,
+        "upstream_calls": 0,
+        "records_received": 0,
+        "public_requests": 0,
+        "exports": 0
+      },
+      "backend_stats": {
+        "name": "backend",
+        "served_records": 0,
+        "upstream_calls": 0,
+        "records_received": 0,
+        "public_requests": 0,
+        "exports": 4
+      },
       "actual_exposure": false,
+      "validated": true,
       "classification": "false positive (possible path, no actual transfer)"
+    },
+    {
+      "name": "public-only-used-path",
+      "story": "backend calls db's public-only endpoint; no patient record reaches ads",
+      "declared": true,
+      "active": true,
+      "upstream_path": "public",
+      "endpoint_purpose": "advertising",
+      "observe_ns": "mock-obs-public-only-used-path-021428",
+      "enforce_ns": "mock-enf-public-only-used-path-021428",
+      "enforcement": [
+        {
+          "resource": "PersistentVolumeClaim/patients",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Deployment/db",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Service/db",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Deployment/backend",
+          "allowed": true,
+          "status": 201,
+          "message": ""
+        },
+        {
+          "resource": "Service/ads",
+          "allowed": false,
+          "status": 403,
+          "message": "Denied by the Privacy Policy Firewall (1 problem(s)):\n\nPURPOSE_MISMATCH: sensitive data can reach a public Service declared for a different purpose.\n  source:   PersistentVolumeClaim mock-enf-public-only-used-path-021428/patients (purpose \"medical\")\n  endpoint: Service mock-enf-public-only-used-path-021428/ads (type LoadBalancer, purpose \"advertising\")\n  path:\n    PersistentVolumeClaim mock-enf-public-only-used-path-021428/patients\n      --[mounted by]--> Deployment mock-enf-public-only-used-path-021428/db\n      --[selected by]--> Service mock-enf-public-only-used-path-021428/db\n      --[is depended on by]--> Deployment mock-enf-public-only-used-path-021428/backend\n      --[selected by]--> Service mock-enf-public-only-used-path-021428/ads\n  mismatch: \"medical\" != \"advertising\"\n  fix:      remove the dependency/selector that creates this path, or ask an operator to approve purpose \"medical\" on Service mock-enf-public-only-used-path-021428/ads."
+        }
+      ],
+      "firewall_decision": "deny",
+      "audit_violations": [
+        {
+          "source": "mock-obs-public-only-used-path-021428/patients",
+          "endpoint": "mock-obs-public-only-used-path-021428/ads",
+          "path": [
+            "mock-obs-public-only-used-path-021428/patients",
+            "mock-obs-public-only-used-path-021428/db",
+            "mock-obs-public-only-used-path-021428/db",
+            "mock-obs-public-only-used-path-021428/backend",
+            "mock-obs-public-only-used-path-021428/ads"
+          ]
+        }
+      ],
+      "pods_ready": true,
+      "probe_attempts": 2,
+      "actual_records_at_public_service": 0,
+      "actual_sample": [],
+      "public_data_at_public_service": [
+        "PUBLIC-CATALOG-V1"
+      ],
+      "db_stats": {
+        "name": "db",
+        "served_records": 0,
+        "upstream_calls": 0,
+        "records_received": 0,
+        "public_requests": 1,
+        "exports": 0
+      },
+      "backend_stats": {
+        "name": "backend",
+        "served_records": 0,
+        "upstream_calls": 2,
+        "records_received": 0,
+        "public_requests": 0,
+        "exports": 2
+      },
+      "actual_exposure": false,
+      "validated": true,
+      "classification": "false positive (used path, public-only payload)"
     },
     {
       "name": "undeclared-real-transfer",
@@ -189,8 +325,8 @@
       "declared": false,
       "active": true,
       "endpoint_purpose": "advertising",
-      "observe_ns": "mock-obs-undeclared-real-transfer-235639",
-      "enforce_ns": "mock-enf-undeclared-real-transfer-235639",
+      "observe_ns": "mock-obs-undeclared-real-transfer-021428",
+      "enforce_ns": "mock-enf-undeclared-real-transfer-021428",
       "enforcement": [
         {
           "resource": "PersistentVolumeClaim/patients",
@@ -226,7 +362,7 @@
       "firewall_decision": "allow",
       "audit_violations": [],
       "pods_ready": true,
-      "probe_attempts": 1,
+      "probe_attempts": 2,
       "actual_records_at_public_service": 3,
       "actual_sample": [
         {
@@ -235,18 +371,38 @@
           "source": "db"
         }
       ],
+      "public_data_at_public_service": [],
+      "db_stats": {
+        "name": "db",
+        "served_records": 3,
+        "upstream_calls": 0,
+        "records_received": 0,
+        "public_requests": 0,
+        "exports": 0
+      },
+      "backend_stats": {
+        "name": "backend",
+        "served_records": 0,
+        "upstream_calls": 2,
+        "records_received": 3,
+        "public_requests": 0,
+        "exports": 2
+      },
       "actual_exposure": true,
+      "validated": true,
       "classification": "false negative (undeclared dependency)"
     }
   ],
   "namespaces": [
-    "mock-obs-real-multihop-mismatch-235639",
-    "mock-obs-real-multihop-match-235639",
-    "mock-obs-unused-path-mismatch-235639",
-    "mock-obs-undeclared-real-transfer-235639",
-    "mock-enf-real-multihop-mismatch-235639",
-    "mock-enf-real-multihop-match-235639",
-    "mock-enf-unused-path-mismatch-235639",
-    "mock-enf-undeclared-real-transfer-235639"
+    "mock-obs-real-multihop-mismatch-021428",
+    "mock-obs-real-multihop-match-021428",
+    "mock-obs-unused-path-mismatch-021428",
+    "mock-obs-public-only-used-path-021428",
+    "mock-obs-undeclared-real-transfer-021428",
+    "mock-enf-real-multihop-mismatch-021428",
+    "mock-enf-real-multihop-match-021428",
+    "mock-enf-unused-path-mismatch-021428",
+    "mock-enf-public-only-used-path-021428",
+    "mock-enf-undeclared-real-transfer-021428"
   ]
 }

@@ -339,7 +339,7 @@ def cmd_live_mock(args: argparse.Namespace) -> int:
     if not args.keep:
         for ns in result["namespaces"]:
             kc.delete_namespace(ns)
-    return 0
+    return 0 if all(v["validated"] for v in result["variants"]) else 1
 
 
 def cmd_live_bench(args: argparse.Namespace) -> int:
