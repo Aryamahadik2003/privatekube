@@ -20,27 +20,35 @@ Sensitive PVC -> db Deployment -> db Service -> backend Deployment -> public Ser
 
 ## Quick start
 
-Offline (no Docker, no cluster):
+Offline (no container engine, no cluster):
 
 ```bash
-make venv          # one-off: .venv with PyYAML, pytest, ruff
+make venv          # one-off: .venv with PyYAML, pytest, ruff (Python 3.10+; set PYTHON=... if needed)
 make test          # unit, scenario, TLS server, fake-apiserver, CLI and deploy checks
 make demo-offline  # safe manifests pass, the transitive mismatch is rejected with its path
-make eval          # RQ1/RQ3 over the 30-scenario corpus -> results/EVAL_REPORT.md
+make eval          # RQ1/RQ3 over the 31-scenario corpus -> results/EVAL_REPORT.md
 ```
 
-On a real cluster (Docker + Kind + kubectl):
+On a real cluster (Kind + kubectl + a running Docker or Podman engine):
 
 ```bash
 make kind-up           # image, Kind cluster, certs, RBAC, webhook, ValidatingWebhookConfiguration (~40 s)
 make kind-demo         # live demo: operator/developer personas, allow + transitive deny with path
-make live-replay       # the 30 scenarios against the real apiserver (+ live baseline)
+make live-replay       # replay the scenario corpus against the real apiserver (+ live baseline)
 make live-mock         # mock services: possible vs actual exposure
 make live-race         # concurrent updates: documented limitation vs --serialize
 make live-failclosed   # webhook down / cannot read the API
 make live-rq2          # latency campaign, about an hour, leave the machine idle
 make report            # figures + tables + report/report.pdf from results/
 ```
+
+On macOS with Podman, start the VM first (`podman machine start`), verify `podman info`,
+then run `PFW_CONTAINER_RUNTIME=podman make kind-up`. The scripts set Kind's Podman
+provider automatically. They use Docker if it is the available running engine, or
+you can select it with `PFW_CONTAINER_RUNTIME=docker`. Use the same runtime selection
+for `make image`, `make redeploy`, and `make kind-down`. A successful `podman machine
+start` message alone does not establish that the VM is still available; check
+`podman info` before creating the cluster.
 
 Everything also works without `make`: `PYTHONPATH=src .venv/bin/python -m privacyfw --help`.
 
@@ -54,6 +62,16 @@ Everything also works without `make`: `PYTHONPATH=src .venv/bin/python -m privac
 
 Public = Service of type `LoadBalancer` or `NodePort`. Only the operator group
 (`privacy-operators` by default) may add, change or remove `sensitive` / `purpose`.
+
+The graph checks possible reachability, not database fields or HTTP payloads. If a backend reads a
+sensitive database but sends only public aggregates to ads, the firewall still denies a mismatched
+public Service. Scenario `public-only-database-flow-known-overblock` records this conservative
+false positive against its stipulated payload truth. To admit such a design with the current system,
+separate the public data into a non-sensitive store and exporter so the sensitive PVC has no path to ads.
+
+Deployment-generated Pods are checked against their template's dependencies, PVC mounts and routing
+labels. A Pod that differs stays visible to the graph audit and is denied on admission. Services that
+select the ReplicaSet-added `pod-template-hash` are analyzed against the actual Pods.
 
 ## CLI
 
@@ -75,9 +93,10 @@ src/privacyfw/   engine + webhook (stdlib-only runtime; PyYAML for CLI/eval)
   admission.py server.py kubeapi.py state.py                          <- the webhook
   scenarios.py evaluation.py effort.py bench.py builders.py viz.py audit.py manifests.py cli.py
   livekube.py livetests.py livebench.py livereport.py mockservice.py                  <- live (real cluster) tooling
-scenarios/       30 scenario files (compact YAML -> real manifests) with manual expectations
+scenarios/       31 scenario files (compact YAML -> real manifests) with manual expectations
 deploy/          namespace, RBAC, webhook Deployment/Service, ValidatingWebhookConfiguration, demo manifests
-scripts/         gen_certs.sh, kind_up.sh, demo_cluster.sh, redeploy.sh, live_rq2.sh, make_report.py
+scripts/         container_runtime.sh, build_image.sh, kind_up.sh, kind_down.sh, redeploy.sh,
+                 gen_certs.sh, demo_cluster.sh, live_rq2.sh, make_report.py
 tests/           unit, scenario corpus, HTTP/TLS server, keep-alive, serialize, fake API server, CLI, deploy checks
 results/         offline reports; results/live/ = real-cluster data and reports
 report/          final report (LaTeX, built from results/ by `make report`)
@@ -89,3 +108,4 @@ docs/            PROGRESS.md (start here), ARCHITECTURE.md, DEMO.md
 - [docs/PROGRESS.md](docs/PROGRESS.md) - what we built, results, what worked / did not, what is left
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - graph model, decision pipeline, every design decision and deviation
 - [docs/DEMO.md](docs/DEMO.md) - the script for showing this
+- [docs/PRESENTATION.md](docs/PRESENTATION.md) - six-minute class presentation and live demo

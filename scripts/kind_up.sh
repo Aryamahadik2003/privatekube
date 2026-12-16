@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# NOT RUN YET (heavy: Docker + Kind). Brings up the demo cluster end to end.
+# Brings up the demo cluster end to end (Docker or Podman + Kind).
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 CLUSTER="${PFW_KIND_CLUSTER:-pfw}"
 IMAGE="privacyfw:dev"
+source scripts/container_runtime.sh
+pfw_select_container_runtime
 
-docker build -t "$IMAGE" .
+"$PFW_CONTAINER_RUNTIME" build -t "$IMAGE" .
 kind get clusters | grep -qx "$CLUSTER" || kind create cluster --name "$CLUSTER" --config deploy/kind-config.yaml
 kind load docker-image "$IMAGE" --name "$CLUSTER"
 

@@ -1,10 +1,14 @@
-# Showing this (about 8 minutes)
+# Extended demo (about 8 minutes)
 
-Part A needs nothing but Python. Part B needs Docker + Kind (`make kind-up`, about 40 s once the image is
-cached) and is the live demonstration the proposal promises: *Kubernetes accepting matching-purpose exposure and
+For the class's six-minute hard limit, use [PRESENTATION.md](PRESENTATION.md).
+
+Part A needs nothing but Python. Part B needs a running Docker or Podman engine, Kind,
+and kubectl. With Podman, run `podman machine start`, verify `podman info`, then
+`PFW_CONTAINER_RUNTIME=podman make kind-up`. It is the live demonstration the proposal promises:
+*Kubernetes accepting matching-purpose exposure and
 rejecting a transitive mismatch with an explanation.*
 
-## A. Offline (no Docker, no cluster)
+## A. Offline (no container engine, no cluster)
 
 1. **The approach in one picture** - `pfw graph` prints Mermaid with the violating path in red:
 
@@ -39,7 +43,7 @@ What to point at in `make kind-demo`:
 Then the three experiments that show what the system does and does not guarantee:
 
 ```bash
-make live-replay    # the 30 scenarios against the real apiserver: 34/34, live baseline for contrast
+make live-replay    # replay the current corpus; see results/live for the saved run's size
 make live-mock      # mock services: possible vs actual exposure (TP, TN, FP, FN each demonstrated)
 make live-race      # concurrent updates: documented limitation (38/40 both admitted) vs --serialize (0/40)
 ```

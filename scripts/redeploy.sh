@@ -4,7 +4,9 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 CLUSTER="${PFW_KIND_CLUSTER:-pfw}"
 CTX="kind-${CLUSTER}"
-docker build -q -t privacyfw:dev . >/dev/null
+source scripts/container_runtime.sh
+pfw_select_container_runtime
+"$PFW_CONTAINER_RUNTIME" build -q -t privacyfw:dev . >/dev/null
 kind load docker-image privacyfw:dev --name "$CLUSTER"
 kubectl --context "$CTX" -n privacy-firewall rollout restart deploy/pfw-webhook
 kubectl --context "$CTX" -n privacy-firewall rollout status deploy/pfw-webhook --timeout=120s

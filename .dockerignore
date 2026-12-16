@@ -8,3 +8,6 @@ results
 deploy/certs
 tests
 docs
+report
+*.pptx
+PrivateKube_Final_Submission.zip

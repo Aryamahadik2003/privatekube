@@ -1,6 +1,7 @@
 """Static checks of everything we ship for the cluster. Nothing here needs Docker or Kind."""
 
 import base64
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -99,6 +100,22 @@ def test_dockerfile_runs_as_non_root_and_has_an_entrypoint():
 def test_shell_scripts_are_syntactically_valid_and_executable(script):
     subprocess.run(["bash", "-n", str(script)], check=True)
     assert script.stat().st_mode & 0o111
+
+
+@pytest.mark.parametrize("runtime,provider", [("docker", ""), ("podman", "podman")])
+def test_container_runtime_selection_sets_kind_provider(tmp_path, runtime, provider):
+    fake = tmp_path / runtime
+    fake.write_text("#!/bin/sh\n[ \"$1\" = info ]\n")
+    fake.chmod(0o755)
+    env = {**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}",
+           "PFW_CONTAINER_RUNTIME": runtime}
+    env.pop("KIND_EXPERIMENTAL_PROVIDER", None)
+    command = (f"source '{ROOT / 'scripts/container_runtime.sh'}'; "
+               "pfw_select_container_runtime; "
+               "printf '%s %s' \"$PFW_CONTAINER_RUNTIME\" \"${KIND_EXPERIMENTAL_PROVIDER:-}\"")
+    result = subprocess.run(["bash", "-c", command], env=env, capture_output=True,
+                            text=True, check=True)
+    assert result.stdout == f"{runtime} {provider}"
 
 
 def test_gen_certs_renders_the_webhook_with_a_real_ca_bundle(certs):
