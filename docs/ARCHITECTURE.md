@@ -117,7 +117,7 @@ tracked (also conservative); dry-run requests are never remembered. Measured: 0/
 
 | Command | What it does on the real cluster |
 |---|---|
-| `replay` | applies every counted step of the scenario corpus as impersonated `alice` (operator) / `bob` (developer), compares with expectations and with the offline engine; `--with-baseline` redeploys the webhook with the baseline analyzer. The saved replay results cover the original 30 scenarios. |
+| `replay` | applies every counted step of the scenario corpus as impersonated `alice` (operator) / `bob` (developer), compares with expectations and with the offline engine; `--with-baseline` redeploys the webhook with the baseline analyzer. The saved replay covers all 31 scenarios. |
 | `race` | releases the two updates of `concurrent-updates-race` at the same instant, then audits the namespace |
 | `mock` | runs real mock services (a database serving synthetic records, a backend, a public Service) and compares audit, enforcement and the records that actually reach the public endpoint |
 | `bench` | none vs allow-only vs full webhook latency using server-side dry-run probes, interleaved conditions, a canary per condition switch, webhook-side timings from its structured log |

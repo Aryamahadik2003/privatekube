@@ -94,7 +94,7 @@ src/privacyfw/   engine + webhook (stdlib-only runtime; PyYAML for CLI/eval)
   livekube.py livetests.py livebench.py livereport.py mockservice.py                  <- live (real cluster) tooling
 scenarios/       31 scenario files (compact YAML -> real manifests) with manual expectations
 deploy/          namespace, RBAC, webhook Deployment/Service, ValidatingWebhookConfiguration, demo manifests
-scripts/         container_runtime.sh, build_image.sh, kind_up.sh, kind_down.sh, redeploy.sh,
+scripts/         container_runtime.sh, build_image.sh, load_image.sh, kind_up.sh, kind_down.sh, redeploy.sh,
                  gen_certs.sh, demo_cluster.sh, live_rq2.sh
 tests/           unit, scenario corpus, HTTP/TLS server, keep-alive, serialize, fake API server, CLI, deploy checks
 results/         offline reports; results/live/ = real-cluster data and reports

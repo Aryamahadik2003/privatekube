@@ -21,7 +21,7 @@ spec:
         seccompProfile: {type: RuntimeDefault}
       containers:
         - name: webhook
-          image: privacyfw:dev
+          image: localhost/privacyfw:dev
           imagePullPolicy: IfNotPresent
           args:
             - serve

@@ -1,15 +1,15 @@
 # Final status: what was built, what the results are, what went wrong
 
-_Updated 2026-12-06. Everything below was run; commands to reproduce are at the bottom._
+_Updated 2026-12-16. Everything below was run; commands to reproduce are at the bottom._
 
 ## TL;DR
 
 - **The whole proposal is implemented and has been run on a real Kind cluster** (Kubernetes 1.37.0): policy engine,
   validating webhook over TLS, live demo, RQ1 (offline and live), RQ2 (live, 3 conditions, 2x2 ablation, sweeps),
   RQ3, mock-service possible-vs-actual demo, concurrency experiment, fail-closed experiment, final report.
-- **247 automated tests pass.** The previous status (205 tests, "never run on a cluster") is superseded.
-- RQ1: firewall **37/37 offline and 34/34 in the saved live replay** (live decisions identical to the offline engine,
-  11/11 live paths and explanations); the proposal's baseline gets 75.7% offline and 76.5% live.
+- **253 automated tests pass.** The previous status (205 tests, "never run on a cluster") is superseded.
+- RQ1: firewall **37/37 offline and 35/35 in the fresh live replay** (live decisions identical to the offline engine,
+  12/12 live paths and explanations); the proposal's baseline gets 75.7% offline and 74.3% live.
 - RQ2: added p95 over no webhook at 100 services = **13.4 ms** (target < 100 ms), 3 runs x 100 measured.
 - The first live run found **five defects** the offline suite could not see; one was a flat 45 ms network stall.
   All are fixed and covered by tests.
@@ -19,7 +19,9 @@ _Updated 2026-12-06. Everything below was run; commands to reproduce are at the 
 exports only public aggregates to ads. The firewall denies the reachable path; against stipulated payload
 truth this is a conservative false positive. Offline graph-policy accuracy is 37/37, while accuracy against
 payload truth is 35/37 (one false positive and the previously measured undeclared-dependency false negative).
-The 34-decision live replay and four-variant mock experiment below predate this case and have not been rerun.
+The fresh 35-decision live replay covers this case: the firewall denies it, so its live accuracy against
+stipulated payload truth is 33/35 (one conservative false positive and one undeclared-dependency false
+negative). The four-variant mock experiment predates this case and has not been rerun.
 
 **Generated-Pod hardening (2026-12-16):** Admission now checks a Deployment-generated Pod's PVC mounts and
 routing labels as well as its dependencies. Divergent Pods remain visible to graph audits; Pods selected by
@@ -53,10 +55,10 @@ Deviation (unchanged): the webhook uses a small stdlib REST reader instead of th
 | Analyzer | Decisions | Accuracy | FP | FN |
 |---|---|---|---|---|
 | Firewall, offline | 37 | 100.0% | 0 | 0 |
-| Firewall, live | 34 | 100.0% | 0 | 0 |
+| Firewall, live | 35 | 100.0% | 0 | 0 |
 | Baseline, offline | 37 | 75.7% | 0 | 9 |
-| Baseline, live | 34 | 76.5% | 0 | 8 |
-| Firewall vs payload truth, offline / live | 37 / 34 | 94.6% / 97.1% | 1 offline | 1 (undeclared dependency) |
+| Baseline, live | 35 | 74.3% | 0 | 9 |
+| Firewall vs stipulated payload truth, offline / live | 37 / 35 | 94.6% / 94.3% | 1 each | 1 each (undeclared dependency) |
 
 The 2 concurrent decisions of scenario 30 are excluded from the live count (covered by the race experiment).
 

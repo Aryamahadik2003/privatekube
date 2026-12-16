@@ -266,7 +266,7 @@ def run_race(
 
 # ------------------------------------------------------------------------------ mock demo
 
-MOCK_IMAGE = "privacyfw:dev"
+MOCK_IMAGE = "localhost/privacyfw:dev"
 MOCK_PORT = 8080
 
 
