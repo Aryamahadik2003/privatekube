@@ -45,7 +45,7 @@ Then the three experiments that show what the system does and does not guarantee
 ```bash
 make live-replay    # replay the current corpus; see results/live for the saved run's size
 make live-mock      # mock services: possible vs actual exposure (TP, TN, FP, FN each demonstrated)
-make live-race      # concurrent updates: documented limitation (38/40 both admitted) vs --serialize (0/40)
+make live-race      # concurrent updates: documented limitation (39/40 both admitted) vs --serialize (0/40)
 ```
 
 Results land in [results/live/](../results/live). `make live-rq2` (about an hour, machine idle) re-runs the
