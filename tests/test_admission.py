@@ -175,6 +175,37 @@ def test_generated_pod_must_carry_template_dependencies(controller):
     assert not submit(controller, ok, "developer").blocking
 
 
+def test_generated_pod_cannot_add_a_sensitive_pvc_mount(controller):
+    apply_all(controller, [b.pvc("patients", sensitive=True, purpose="medical"),
+                           b.deployment("backend")])
+    pod = b.pod("backend-6d9-x1", labels={"app": "backend"},
+                owner_replicaset="backend-6d9", pvcs=["patients"])
+    decision = submit(controller, pod, "developer")
+    assert Code.GENERATED_POD_TEMPLATE_MISMATCH in decision.codes
+    assert "PVC mounts" in decision.message
+
+
+def test_generated_pod_cannot_gain_a_public_service_selector_label(controller):
+    apply_all(controller, [b.pvc("patients", sensitive=True, purpose="medical"),
+                           b.deployment("backend", pvcs=["patients"]),
+                           b.service("ads", type="LoadBalancer", selector={"exposed": "yes"},
+                                     purpose="advertising")])
+    pod = b.pod("backend-6d9-x1", labels={"app": "backend", "exposed": "yes",
+                                          "pod-template-hash": "6d9"},
+                owner_replicaset="backend-6d9", pvcs=["patients"])
+    decision = submit(controller, pod, "developer")
+    assert Code.GENERATED_POD_TEMPLATE_MISMATCH in decision.codes
+    assert Code.PURPOSE_MISMATCH in decision.codes
+    assert "routing labels" in decision.message
+
+
+def test_generated_pod_may_have_kubernetes_pod_template_hash_label(controller):
+    apply_all(controller, [b.deployment("backend")])
+    pod = b.pod("backend-6d9-x1", labels={"app": "backend", "pod-template-hash": "6d9"},
+                owner_replicaset="backend-6d9")
+    assert not submit(controller, pod, "developer").blocking
+
+
 def test_standalone_pod_is_evaluated_as_a_workload(controller):
     apply_all(controller, [
         b.pvc("p", sensitive=True, purpose="medical"),

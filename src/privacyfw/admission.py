@@ -5,7 +5,8 @@ Pipeline for a CREATE/UPDATE of a supported kind in an enforced namespace:
  1. Operator guard: non-operators may not add/change/remove sensitivity or purpose.
  2. Normalize + validate the incoming object's own metadata.        (reject early, no API read)
  3. Read the namespace's current objects (PVCs, Pods, Services, Deployments).
- 4. Generated-Pod check: Pods spawned by a Deployment must carry its template's depends-on.
+ 4. Generated-Pod check: Pods spawned by a Deployment must match the template's
+    dependencies, PVC mounts and routing labels before they are folded into its node.
  5. Build the graph for (cluster state + proposed object) and search for violations.
  6. Reject if the request's own references are unresolved, or if it *introduces* a violation
     that the current cluster state does not already have (pre-existing violations are the
@@ -27,7 +28,7 @@ from typing import Any, Optional
 
 from . import authz
 from .explain import first_line, format_decision_message
-from .graph import build_graph, generated_owner
+from .graph import build_graph
 from .models import (
     DEPLOYMENT,
     PVC,
@@ -36,7 +37,6 @@ from .models import (
     Issue,
     Ref,
     Violation,
-    Workload,
 )
 from .normalize import normalize
 from .policy import find_violations
@@ -270,9 +270,6 @@ class AdmissionController:
         use_deps = self.config.analyzer != "baseline"
         max_depth = None if use_deps else BASELINE_MAX_DEPTH
 
-        if use_deps and isinstance(resource, Workload) and resource.ref.kind == "Pod":
-            issues += self._generated_pod_issues(resource, existing)
-
         candidate = [r for r in existing if r.ref != resource.ref] + [resource]
         graph = build_graph(candidate, include_dependencies=use_deps)
         issues += [i for i in graph.issues if i.ref == resource.ref]
@@ -305,25 +302,6 @@ class AdmissionController:
 
     # ------------------------------------------------------------------ internals
 
-    def _generated_pod_issues(self, pod: Workload, existing: list) -> list[Issue]:
-        deployments = {r.ref: r for r in existing if r.ref.kind == DEPLOYMENT}
-        owner_ref = generated_owner(pod, set(deployments))
-        if owner_ref is None:
-            return []
-        template = deployments[owner_ref]
-        assert isinstance(template, Workload)
-        if set(template.depends_on) != set(pod.depends_on):
-            return [
-                Issue(
-                    Code.GENERATED_POD_MISMATCH,
-                    pod.ref,
-                    f"Pod is owned by Deployment {owner_ref.qname} but its depends-on "
-                    f"{_fmt_deps(pod.depends_on)} differs from the template's "
-                    f"{_fmt_deps(template.depends_on)}",
-                )
-            ]
-        return []
-
     def _finish(self, d: Decision, t0: float) -> Decision:
         d.timings["total_ms"] = (time.perf_counter() - t0) * 1000.0
         if not d.allowed and self.config.mode == "audit":
@@ -343,12 +321,6 @@ class AdmissionController:
 def _api_version(gvk: dict) -> str:
     group, version = gvk.get("group") or "", gvk.get("version") or "v1"
     return f"{group}/{version}" if group else version
-
-
-def _fmt_deps(deps: Any) -> str:
-    """``[ns/db, ns/cache]`` instead of a list of Python tuples."""
-    names = sorted(f"{d[0]}/{d[1]}" if isinstance(d, tuple) else str(d) for d in deps)
-    return "[" + ", ".join(names) + "]"
 
 
 def _request_ref(req: dict) -> Ref:

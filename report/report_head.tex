@@ -1,15 +1,12 @@
 \documentclass[10pt,twocolumn,letterpaper]{article}
-\usepackage[letterpaper,textwidth=7in,textheight=9in,centering,columnsep=0.33in]{geometry}
-\usepackage{mathptmx}
-\usepackage[T1]{fontenc}
+\usepackage{hyperref} % Needed before breakurl in the official style under XeTeX.
+\usepackage{usenix2019_v3} % Official USENIX template linked from OSDI '24 requirements.
 \usepackage{amsmath,amssymb}
-\usepackage{url}
 \usepackage{booktabs}
 \usepackage{graphicx}
-\usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
-\usepackage[hidelinks]{hyperref}
+\hypersetup{hidelinks}
 \usepackage[font=small,labelfont=bf,skip=3pt]{caption}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{0pt}
@@ -21,6 +18,7 @@
 \makeatletter
 \renewcommand\section{\@startsection{section}{1}{\z@}{-2.2ex plus -.5ex minus -.2ex}{1ex plus .2ex}{\normalfont\large\bfseries}}
 \renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.6ex plus -.4ex minus -.2ex}{.6ex plus .1ex}{\normalfont\normalsize\bfseries}}
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{-1.5ex plus -.3ex minus -.1ex}{-1em}{\normalfont\normalsize\bfseries}}
 \makeatother
 \newcommand{\code}[1]{{\small\texttt{#1}}}
 \input{generated/numbers.tex}

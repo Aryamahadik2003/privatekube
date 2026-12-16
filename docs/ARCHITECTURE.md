@@ -60,7 +60,7 @@ roll-out ("existing resources will be audited before enforcement").
 | Unqualified `depends-on: db` | shorthand for the workload's own namespace | Convenience; qualified `ns/db` is what the proposal shows and what manifests/builders emit. |
 | `depends-on` on the Deployment's own metadata | deny (`MISPLACED_DEPENDENCY`) | It is never copied to Pods; ignoring it would silently drop an edge. |
 | Malformed `depends-on` (`a,,b`) | deny | Same fail-closed rule. Fully empty value = no dependencies. |
-| Generated Pods | folded into their Deployment node; must carry the template's `depends-on` | Avoids duplicate paths; ownership is resolved by the ReplicaSet naming convention `<deployment>-<hash>` (heuristic, see limits). |
+| Generated Pods | folded into their Deployment node only when dependencies, PVC mounts and routing labels match its template | A divergent Pod stays in the graph and produces `GENERATED_POD_ANNOTATION_MISMATCH` for dependencies or `GENERATED_POD_TEMPLATE_MISMATCH` for mounts and labels; a Pod stays in the graph when a Service selects its `pod-template-hash`. This prevents missed routes from mutated Pods. Ownership still uses the ReplicaSet naming convention `<deployment>-<hash>` (heuristic, see limits). |
 | Terminal Pods (`Succeeded`/`Failed`) | ignored | They no longer serve traffic. |
 | DELETE, subresources | not enforced | Deleting cannot add a flow; `pods/status` etc. are not hooked. |
 | Namespaces | opt-in via label `privacy.example.org/enforce=true`; webhook namespace never labelled | "Narrowly scoped"; cannot deadlock itself. Code also exempts `kube-system`, `kube-public`, `kube-node-lease`, `privacy-firewall`. |
@@ -88,6 +88,7 @@ roll-out ("existing resources will be audited before enforcement").
 | Per-request cost grows with namespace size (a namespace-wide LIST each time; no cache) | `docs/PROGRESS.md` benchmark; a TTL cache would trade staleness for latency |
 | Out of scope by design: Ingress, host networking, Pod exposure, unmanaged storage, internet egress, selector-less Services, `externalIPs`, NetworkPolicy refinement, runtime tracking | proposal section 5 |
 | A matching annotation does not prove the application uses data for that purpose | proposal section 2 |
+| A database-to-ads path can carry only public fields or aggregates | `public-only-database-flow-known-overblock` stipulates a used path with a public-only payload. The graph still denies it because it only knows resource reachability. This is a conservative false positive against payload truth; unlike the live `unused-path-mismatch` demo, the edge may be used. Separate public data into a non-sensitive store and exporter to remove the sensitive path. A trusted, verifiable declassification mechanism is future work. |
 
 ## 6. Webhook engineering found only by running on a real cluster
 
@@ -116,7 +117,7 @@ tracked (also conservative); dry-run requests are never remembered. Measured: 0/
 
 | Command | What it does on the real cluster |
 |---|---|
-| `replay` | applies every counted step of the 30 scenarios as impersonated `alice` (operator) / `bob` (developer), compares with expectations and with the offline engine; `--with-baseline` redeploys the webhook with the baseline analyzer |
+| `replay` | applies every counted step of the scenario corpus as impersonated `alice` (operator) / `bob` (developer), compares with expectations and with the offline engine; `--with-baseline` redeploys the webhook with the baseline analyzer. The saved replay results cover the original 30 scenarios. |
 | `race` | releases the two updates of `concurrent-updates-race` at the same instant, then audits the namespace |
 | `mock` | runs real mock services (a database serving synthetic records, a backend, a public Service) and compares audit, enforcement and the records that actually reach the public endpoint |
 | `bench` | none vs allow-only vs full webhook latency using server-side dry-run probes, interleaved conditions, a canary per condition switch, webhook-side timings from its structured log |

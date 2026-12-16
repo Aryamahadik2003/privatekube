@@ -7,19 +7,31 @@ _Updated 2026-12-06. Everything below was run; commands to reproduce are at the 
 - **The whole proposal is implemented and has been run on a real Kind cluster** (Kubernetes 1.37.0): policy engine,
   validating webhook over TLS, live demo, RQ1 (offline and live), RQ2 (live, 3 conditions, 2x2 ablation, sweeps),
   RQ3, mock-service possible-vs-actual demo, concurrency experiment, fail-closed experiment, final report.
-- **241 automated tests pass, lint clean.** The previous status (205 tests, "never run on a cluster") is superseded.
-- RQ1: firewall **36/36 offline and 34/34 live** (live decisions identical to the offline engine, 11/11 paths,
-  11/11 complete explanations); the proposal's baseline gets 77.8% offline and 76.5% live (8 misses).
+- **247 automated tests pass.** The previous status (205 tests, "never run on a cluster") is superseded.
+- RQ1: firewall **37/37 offline and 34/34 in the saved live replay** (live decisions identical to the offline engine,
+  11/11 live paths and explanations); the proposal's baseline gets 75.7% offline and 76.5% live.
 - RQ2: added p95 over no webhook at 100 services = **13.4 ms** (target < 100 ms), 3 runs x 100 measured.
 - The first live run found **five defects** the offline suite could not see; one was a flat 45 ms network stall.
   All are fixed and covered by tests.
+
+**Follow-up (2026-12-16):** The offline corpus now has 31 scenarios and 37 counted decisions. The new
+`public-only-database-flow-known-overblock` case stipulates that a backend uses the sensitive database but
+exports only public aggregates to ads. The firewall denies the reachable path; against stipulated payload
+truth this is a conservative false positive. Offline graph-policy accuracy is 37/37, while accuracy against
+payload truth is 35/37 (one false positive and the previously measured undeclared-dependency false negative).
+The 34-decision live replay and four-variant mock experiment below predate this case and have not been rerun.
+
+**Generated-Pod hardening (2026-12-16):** Admission now checks a Deployment-generated Pod's PVC mounts and
+routing labels as well as its dependencies. Divergent Pods remain visible to graph audits; Pods selected by
+`pod-template-hash` also remain in the graph. Focused regression tests cover both missed-path cases. This
+change has passed the offline suite; the Kind replay has not been rerun because Docker is stopped here.
 
 ## 1. Coverage of the proposal
 
 | Proposal | State | Evidence |
 |---|---|---|
 | Sec 2 annotations, single purpose, exact match | done | `annotations.py`, `normalize.py` |
-| Sec 3 graph (PVC, Pod, Deployment, selector Services, bidirectional edges, unresolved refs rejected), BFS, cycles, multi-source, explanations | done | `graph.py`, `policy.py`, `explain.py`; 30 scenarios |
+| Sec 3 graph (PVC, Pod, Deployment, selector Services, bidirectional edges, unresolved refs rejected), BFS, cycles, multi-source, explanations | done | `graph.py`, `policy.py`, `explain.py`; 31 scenarios |
 | Sec 4 TLS AdmissionReview webhook, fail closed, bounded timeouts, narrow rules | done, **run on a real apiserver** | `server.py`, `deploy/`, `results/live/LIVE_FAILCLOSED_REPORT.md` |
 | Sec 4 operator-only metadata, old-vs-new incl. removals, generated Pods | done, live | scenarios 21-24, 29 replayed live |
 | Sec 4 existing resources audited before enforcement | done, live | `pfw audit --cluster`, `mode=audit` |
@@ -40,11 +52,11 @@ Deviation (unchanged): the webhook uses a small stdlib REST reader instead of th
 
 | Analyzer | Decisions | Accuracy | FP | FN |
 |---|---|---|---|---|
-| Firewall, offline | 36 | 100.0% | 0 | 0 |
+| Firewall, offline | 37 | 100.0% | 0 | 0 |
 | Firewall, live | 34 | 100.0% | 0 | 0 |
-| Baseline, offline | 36 | 77.8% | 0 | 8 |
+| Baseline, offline | 37 | 75.7% | 0 | 9 |
 | Baseline, live | 34 | 76.5% | 0 | 8 |
-| Firewall vs ground truth, offline / live | 36 / 34 | 97.2% / 97.1% | 0 | 1 (undeclared dependency) |
+| Firewall vs payload truth, offline / live | 37 / 34 | 94.6% / 97.1% | 1 offline | 1 (undeclared dependency) |
 
 The 2 concurrent decisions of scenario 30 are excluded from the live count (covered by the race experiment).
 
@@ -99,7 +111,7 @@ run is expected to fail in the tests, not the engine.
 ## 5. Reproduce
 
 ```bash
-make venv && make test lint        # 241 tests
+make venv && make test lint        # 247 tests
 make eval && make bench            # offline RQ1/RQ3 and light RQ2
 make kind-up && make kind-demo     # real cluster + live demo
 make live-replay live-race live-mock live-failclosed

@@ -75,7 +75,8 @@ def test_baseline_filters_dependency_only_issues():
 
 def test_terminal_pods_and_generated_pods_are_folded_away():
     dep = b.deployment("backend", depends_on=["db"])
-    gen = b.pod("backend-abc12-xyz", labels={"app": "backend"}, owner_replicaset="backend-abc12")
+    gen = b.pod("backend-abc12-xyz", labels={"app": "backend"},
+                owner_replicaset="backend-abc12", depends_on=["db"])
     done = b.pod("job-pod", phase="Succeeded")
     g = build_graph(res(b.service("db", selects="db"), dep, gen, done))
     assert R("pod", "backend-abc12-xyz") in g.represented
@@ -95,6 +96,36 @@ def test_generated_owner_requires_matching_deployment():
     assert generated_owner(pod, set()) is None
     standalone = res(b.pod("x-2"))[0]
     assert generated_owner(standalone, {R("deploy", "web")}) is None
+
+
+def test_divergent_generated_pod_remains_visible_to_audit_graph():
+    g = build_graph(res(
+        b.pvc("patients", sensitive=True, purpose="medical"),
+        b.deployment("backend"),
+        b.pod("backend-abc12-x", labels={"app": "backend", "exposed": "yes"},
+              owner_replicaset="backend-abc12", pvcs=["patients"]),
+        b.service("ads", type="LoadBalancer", selector={"exposed": "yes"},
+                  purpose="advertising"),
+    ))
+    assert R("pod", "backend-abc12-x") in g.resources
+    assert Code.GENERATED_POD_TEMPLATE_MISMATCH in {issue.code for issue in g.issues}
+    (violation,) = find_violations(g)
+    assert violation.path == (R("pvc", "patients"), R("pod", "backend-abc12-x"),
+                              R("svc", "ads"))
+
+
+def test_pod_template_hash_selector_keeps_generated_pod_in_graph():
+    g = build_graph(res(
+        b.pvc("patients", sensitive=True, purpose="medical"),
+        b.deployment("backend", pvcs=["patients"]),
+        b.pod("backend-abc12-x", labels={"app": "backend", "pod-template-hash": "abc12"},
+              owner_replicaset="backend-abc12", pvcs=["patients"]),
+        b.service("ads", type="LoadBalancer", selector={"pod-template-hash": "abc12"},
+                  purpose="advertising"),
+    ))
+    assert R("pod", "backend-abc12-x") in g.resources
+    assert not g.issues
+    assert any(v.endpoint == R("svc", "ads") for v in find_violations(g))
 
 
 # ---------------------------------------------------------------------------- policy

@@ -122,7 +122,7 @@ def rq1() -> None:
         num("AccBaseLive", pct(lb["accuracy"]))
         num("FnBaseLive", lb["fn"])
         rows.append(("Baseline, live Kind cluster", lb))
-    rows.append(("Firewall vs.\\ ground truth", t))
+    rows.append(("Firewall vs.\\ payload truth", t))
     lines = [r"\begin{tabular}{@{}lrrrrrr@{}}", r"\toprule",
              r"Analyzer & Dec. & Acc. & TP & TN & FP & FN \\", r"\midrule"]
     for label, m in rows:

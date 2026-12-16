@@ -104,6 +104,39 @@ def generated_owner(pod: Workload, deployments: set[Ref]) -> Optional[Ref]:
     return candidate if candidate in deployments else None
 
 
+def generated_pod_differences(
+    pod: Workload, template: Workload, *, include_dependencies: bool = True
+) -> list[tuple[str, str]]:
+    """Differences that make folding a Pod into its Deployment unsound."""
+    differences = []
+    if include_dependencies and set(template.depends_on) != set(pod.depends_on):
+        def fmt(deps: list[tuple[str, str]]) -> str:
+            return "[" + ", ".join(f"{ns}/{name}" for ns, name in sorted(deps)) + "]"
+
+        differences.append((
+            "dependency",
+            f"depends-on {fmt(pod.depends_on)} differs from the template's "
+            f"{fmt(template.depends_on)}",
+        ))
+    if set(template.pvc_claims) != set(pod.pvc_claims):
+        differences.append((
+            "template",
+            f"PVC mounts {sorted(pod.pvc_claims)} differ from the template's "
+            f"{sorted(template.pvc_claims)}",
+        ))
+    # A ReplicaSet adds pod-template-hash. Services may select it, which is checked
+    # separately below. Other label changes can introduce a Service route.
+    template_labels = {k: v for k, v in template.pod_labels.items()
+                       if k != "pod-template-hash"}
+    pod_labels = {k: v for k, v in pod.pod_labels.items() if k != "pod-template-hash"}
+    if template_labels != pod_labels:
+        differences.append((
+            "template",
+            f"routing labels {pod_labels} differ from the template's {template_labels}",
+        ))
+    return differences
+
+
 def build_graph(resources: Iterable[Resource], *, include_dependencies: bool = True) -> Graph:
     """Build the graph for a set of normalized resources.
 
@@ -115,18 +148,45 @@ def build_graph(resources: Iterable[Resource], *, include_dependencies: bool = T
         by_ref[r.ref] = r
 
     deployments = {ref for ref in by_ref if ref.kind == DEPLOYMENT}
+    hash_selector_values: dict[str, set[str]] = defaultdict(set)
+    for service in by_ref.values():
+        if isinstance(service, ServiceResource) and "pod-template-hash" in service.selector:
+            hash_selector_values[service.ref.namespace].add(service.selector["pod-template-hash"])
     kept: dict[Ref, Resource] = {}
     represented: list[Ref] = []
+    pod_issues: list[Issue] = []
     for ref, r in by_ref.items():
         if isinstance(r, Workload):
-            if r.terminal or generated_owner(r, deployments) is not None:
-                # Terminal Pods no longer serve; generated Pods are represented by their
-                # Deployment node, so including both would only duplicate paths.
+            if r.terminal:
                 represented.append(ref)
                 continue
+            owner = generated_owner(r, deployments)
+            if owner is not None:
+                template = by_ref[owner]
+                assert isinstance(template, Workload)
+                differences = generated_pod_differences(
+                    r, template, include_dependencies=include_dependencies
+                )
+                if differences:
+                    code = (Code.GENERATED_POD_TEMPLATE_MISMATCH
+                            if any(kind == "template" for kind, _ in differences)
+                            else Code.GENERATED_POD_MISMATCH)
+                    pod_issues.append(Issue(
+                        code, ref,
+                        f"Pod is owned by Deployment {owner.qname} but "
+                        + "; ".join(message for _, message in differences),
+                    ))
+                # Keep a real Pod when a Service selects the ReplicaSet-added hash;
+                # the Deployment template has no hash and cannot represent that route.
+                hash_selected = r.pod_labels.get("pod-template-hash") in hash_selector_values[
+                    ref.namespace
+                ]
+                if not differences and not hash_selected:
+                    represented.append(ref)
+                    continue
         kept[ref] = r
 
-    issues: list[Issue] = [i for r in kept.values() for i in r.issues]
+    issues: list[Issue] = pod_issues + [i for r in kept.values() for i in r.issues]
     pvcs = {ref for ref, r in kept.items() if isinstance(r, PVCResource)}
     services = {ref: r for ref, r in kept.items() if isinstance(r, ServiceResource)}
     workloads = [r for r in kept.values() if isinstance(r, Workload)]

@@ -1,0 +1,17 @@
+name: public-only-database-flow-known-overblock
+description: The backend reads a sensitive database but its ads endpoint sends only public aggregate data. The topology alone cannot prove that filtering, so admission conservatively denies it.
+tags: [multi-hop, public-only, known-limitation]
+setup:
+  - pvc: {name: patients, sensitive: true, purpose: medical}
+  - deploy: {name: db, pvcs: [patients]}
+  - svc: {name: db, selects: db}
+  - deploy: {name: backend, depends_on: [db]}
+steps:
+  - actor: operator
+    apply: {svc: {name: ads, type: LoadBalancer, selects: backend, purpose: advertising}}
+    expect: deny
+    truth: allow
+    codes: [PURPOSE_MISMATCH]
+    violations:
+      - {source: pvc/patients, endpoint: svc/ads, path: [pvc/patients, deploy/db, svc/db, deploy/backend, svc/ads]}
+    known_limitation: "A reachable database-to-ads path can carry only public aggregates; the graph has no field-level or runtime proof and conservatively denies it."

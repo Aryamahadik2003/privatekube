@@ -1,33 +1,33 @@
 {
-  "scenario_count": 30,
+  "scenario_count": 31,
   "full_vs_expected": {
-    "decisions": 36,
-    "correct": 36,
+    "decisions": 37,
+    "correct": 37,
     "accuracy": 1.0,
-    "tp": 23,
+    "tp": 24,
     "tn": 13,
     "fp": 0,
     "fn": 0,
     "precision": 1.0,
     "recall": 1.0,
-    "path_checked": 11,
-    "path_correct": 11,
-    "messages_checked": 11,
-    "messages_complete": 11,
+    "path_checked": 12,
+    "path_correct": 12,
+    "messages_checked": 12,
+    "messages_complete": 12,
     "race_audits": 1,
     "race_audits_ok": 1
   },
   "baseline_vs_expected": {
-    "decisions": 36,
+    "decisions": 37,
     "correct": 28,
-    "accuracy": 0.7778,
+    "accuracy": 0.7568,
     "tp": 15,
     "tn": 13,
     "fp": 0,
-    "fn": 8,
+    "fn": 9,
     "precision": 1.0,
-    "recall": 0.6522,
-    "path_checked": 11,
+    "recall": 0.625,
+    "path_checked": 12,
     "path_correct": 6,
     "messages_checked": 6,
     "messages_complete": 6,
@@ -35,19 +35,19 @@
     "race_audits_ok": 0
   },
   "full_vs_truth": {
-    "decisions": 36,
+    "decisions": 37,
     "correct": 35,
-    "accuracy": 0.9722,
+    "accuracy": 0.9459,
     "tp": 23,
     "tn": 12,
-    "fp": 0,
+    "fp": 1,
     "fn": 1,
-    "precision": 1.0,
+    "precision": 0.9583,
     "recall": 0.9583,
-    "path_checked": 11,
-    "path_correct": 11,
-    "messages_checked": 11,
-    "messages_complete": 11,
+    "path_checked": 12,
+    "path_correct": 12,
+    "messages_checked": 12,
+    "messages_complete": 12,
     "race_audits": 1,
     "race_audits_ok": 1
   },
@@ -56,38 +56,42 @@
     {
       "scenario": "omitted-dependency-known-miss",
       "limitation": "undeclared dependency backend -> db is invisible to a declaration-based graph (proposal section 5)"
+    },
+    {
+      "scenario": "public-only-database-flow-known-overblock",
+      "limitation": "A reachable database-to-ads path can carry only public aggregates; the graph has no field-level or runtime proof and conservatively denies it."
     }
   ],
   "effort": {
-    "scenarios": 30,
+    "scenarios": 31,
     "operator_annotation_lines": {
-      "mean": 2.27,
-      "median": 3.0,
+      "mean": 2.29,
+      "median": 3,
       "max": 5
     },
     "developer_annotation_lines": {
-      "mean": 0.6,
-      "median": 0.0,
+      "mean": 0.61,
+      "median": 0,
       "max": 2
     },
     "dependency_entries": {
-      "mean": 0.67,
-      "median": 0.0,
+      "mean": 0.68,
+      "median": 0,
       "max": 2
     },
     "privacy_lines": {
-      "mean": 2.87,
-      "median": 3.0,
+      "mean": 2.9,
+      "median": 3,
       "max": 6
     },
     "overhead_pct": {
-      "mean": 5.58,
-      "median": 4.94,
+      "mean": 5.56,
+      "median": 4.88,
       "max": 14.29
     }
   },
   "environment": {
-    "python": "3.12.10",
-    "platform": "macOS-26.6.2-arm64-arm-64bit"
+    "python": "3.14.2",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O"
   }
 }

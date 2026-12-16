@@ -4,8 +4,9 @@ corpus, with the proposal's baseline for comparison.
 Positive class = "deny". Against the manually specified graph-level expectation:
   FP = firewall denied something expected to be allowed
   FN = firewall allowed something expected to be denied
-A second view compares against ``truth`` (what is *really* unsafe) so that flows the graph
-cannot see by design (undeclared dependencies) are reported honestly, not hidden.
+A second view compares against stipulated ``truth`` (payload safety) so that flows the graph
+cannot see (undeclared dependencies) and paths that carry only public data are reported
+honestly as a false negative and a false positive, respectively.
 """
 
 from __future__ import annotations
@@ -122,7 +123,7 @@ def render_markdown(result: dict[str, Any]) -> str:
         f"| {f['fn']} | {_pct(f['precision'])} | {_pct(f['recall'])} |",
         f"| Baseline (mounts + selectors only) | {_pct(b['accuracy'])} | {b['tp']} | {b['tn']} "
         f"| {b['fp']} | {b['fn']} | {_pct(b['precision'])} | {_pct(b['recall'])} |",
-        f"| Firewall vs *real-world truth* | {_pct(t['accuracy'])} | {t['tp']} | {t['tn']} "
+        f"| Firewall vs *stipulated payload truth* | {_pct(t['accuracy'])} | {t['tp']} | {t['tn']} "
         f"| {t['fp']} | {t['fn']} | {_pct(t['precision'])} | {_pct(t['recall'])} |",
         "",
         "Expected violation paths reproduced exactly: "
@@ -130,8 +131,9 @@ def render_markdown(result: dict[str, Any]) -> str:
         f"Race scenarios where the audit finds the combined violation: "
         f"**{f['race_audits_ok']}/{f['race_audits']}**.",
         "",
-        "The last row compares against what is actually unsafe, so flows the graph cannot see "
-        "(undeclared dependencies) show up as false negatives:",
+        "The last row compares against stipulated payload truth. An undeclared dependency "
+        "is a false negative; a reachable path that carries only public data is a "
+        "conservative false positive. The latter is a scenario assumption, not runtime proof:",
         "",
     ]
     for item in s["known_limitations"]:

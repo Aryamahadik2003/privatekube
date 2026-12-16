@@ -21,10 +21,12 @@ On a real Kind cluster it made \AccLive{} of \NDecLive{} counted admission decis
 agreeing with the offline engine on \AgreeLive{}, while the proposal's mounts-and-selectors baseline
 reached \AccBaseLive{}. The complete firewall adds \AddedPHundred{}~ms at the 95th percentile over no
 webhook at 100 services (the provisional target of 100~ms is \TargetMet{}). Running on a real cluster
-exposed five defects that \NTests{} offline tests had not (one of them a flat 45~ms network stall), and
+exposed five defects that the earlier offline tests had not (one of them a flat 45~ms network stall), and
 turned two of the proposal's stated limitations into measured results: an undeclared dependency is
 missed, and two simultaneous requests are both admitted in \RaceDefaultBoth{} of \RaceTrials{} trials.
 An opt-in mitigation reduces the latter to \RaceSerializeBoth{} of \RaceTrials{}.
+The graph also conservatively denies a database-to-ads path that carries only public data; it cannot
+inspect payloads or prove an application-level filter.
 \end{minipage}
 \vspace{10pt}
 }]
@@ -40,7 +42,8 @@ and low performance overhead?}
 (1) A policy engine and webhook (\SrcLines{} lines of Python, standard library only on the request path)
 that enforces \emph{sensitive data may only reach public services with a matching purpose}.
 (2) An evaluation corpus of \NScen{} configurations with manually specified expected decisions and paths,
-run both offline and \emph{on a real cluster}, with the proposal's baseline for comparison.
+run offline, with the original 30 configurations also replayed \emph{on a real cluster}, and the proposal's
+baseline for comparison.
 (3) A live latency study with no-webhook, allow-only and full conditions, a 2$\times$2 ablation, and
 sweeps over size, density, path length and source count.
 (4) Live experiments that turn the proposal's stated limitations into measurements: mock services that
@@ -60,6 +63,8 @@ Services. A PVC points to each workload that mounts it (one way: the policy is a
 storage). A Service and the workloads its selector matches are connected in both directions, and so are a
 workload and each Service it declares a dependency on (requests and responses). Unresolved references,
 cross-namespace references and malformed annotations are rejected, never ignored.
+The graph treats reachability as a conservative possibility: it has no labels on database fields or
+responses and no proof that a backend strips sensitive fields before exporting a public aggregate.
 
 \paragraph{Search and explanation.} A breadth-first search from every sensitive PVC with a visited set
 terminates on cycles and costs $O(s(|V|+|E|))$ for $s$ sources. BFS yields a shortest path, which is the
@@ -84,11 +89,27 @@ the edge type, and the mismatch (Figure~\ref{fig:path}).
  \node[red!70!black, font=\tiny, anchor=south west] at ([yshift=0.5mm]ads.north west) {denied: ``medical''$\neq$``advertising''};
  \node[green!40!black, font=\tiny, anchor=north west] at ([yshift=-0.5mm]por.south west) {admitted: purposes match};
 \end{tikzpicture}
-\caption{The running example. No single hop is wrong; only the four-hop path from the sensitive PVC to
-\code{ads} violates the policy.}\label{fig:path}
+\caption{The running example. The four-hop PVC-to-ads path violates the graph policy. The same topology
+is denied even if the backend sends only public fields.}\label{fig:path}
 \end{figure}
 
-\section{System}
+\section{Background and Related Work}
+Kubernetes validating admission webhooks review an object before the API server persists it; they see
+the proposed object and user identity, while existing resources must be read separately~\cite{k8sadm}.
+This makes admission a useful boundary for deployment-time checks but does not reveal an application's
+actual response bytes. Kubernetes NetworkPolicies restrict allowed connections, yet they do not express
+which database fields a request carries~\cite{k8snp}. Resin~\cite{yip09} attaches policy objects to data
+and checks them at data-flow boundaries; Sesame~\cite{albab24} combines policy containers, static analysis
+and sandboxing for data release. Our graph works at the Kubernetes configuration layer and therefore
+depends on declared relationships rather than program-level provenance.
+
+\section{Design}\label{sec:design}
+\paragraph{Using the firewall.} An operator labels a namespace for enforcement, marks sensitive PVCs
+with their purpose, and approves the purpose of each public Service. Developers add \code{depends-on}
+to workload pod templates for Services they contact. They submit ordinary manifests; a denied request
+names the source, path and public endpoint and suggests which edge or approval needs review. An
+operator can run \code{pfw audit} before enabling enforcement to find existing violations.
+
 \paragraph{Webhook.} A \code{ValidatingWebhookConfiguration} sends \code{CREATE} and \code{UPDATE} of PVCs,
 Pods, Services and Deployments in namespaces labelled \code{privacy.example.org/enforce=true} to
 \code{POST /validate} over TLS (\code{failurePolicy: Fail}, 5~s timeout, no subresources, no wildcards,
@@ -98,7 +119,8 @@ Any analysis failure answers \emph{deny} and echoes the request uid (fail closed
 \paragraph{Decision pipeline.} (1) \emph{Operator guard:} only members of an operator group may add,
 change or remove sensitivity or purposes; old and new objects are compared, so removals are caught.
 (2) Normalise and validate the object's own metadata. (3) Read the namespace through four parallel
-LISTs. (4) For a generated Pod, require the Deployment template's \code{depends-on}. (5) Build the graph
+LISTs. (4) Check generated Pods' dependencies, mounts and labels before folding; keep hash-selected Pods.
+(5) Build the graph
 for cluster state plus the proposed object and search. (6) Deny if the request's own references are
 unresolved or if it \emph{introduces} a violation the cluster does not already have; pre-existing
 violations only produce a warning and are the audit's job (\code{pfw audit}). Audit mode turns every denial
@@ -113,6 +135,15 @@ states. \code{--serialize} evaluates requests of one namespace one at a time and
 non-dry-run object for ten seconds, so the next request sees it before the API server has persisted it.
 It can only add denials, and assumes a single replica.
 
+\section{Implementation}
+The implementation contains \SrcLines{} lines of Python across the admission server, manifest
+normalizer, graph builder, policy search, audit and experiment tools. The webhook's request path uses
+the standard library; the command-line and evaluation tools use PyYAML. It reads the four Kubernetes
+resource kinds with a small authenticated REST client. The main engineering challenges were making
+admission fail closed while still giving actionable errors, bounding API reads and request time, and
+handling API-server connection reuse during rollouts. Section~\ref{sec:cluster-defects} details the
+problems found on a live cluster and their fixes.
+
 \section{Evaluation Method}
 \textbf{Testbed.} Kind single-node cluster, Kubernetes \KubeVersion{}, on an Apple-silicon laptop under
 Docker Desktop (6 CPUs, 4~GB); the experiment client runs on the host. Operators and developers are
@@ -121,11 +152,12 @@ simulated by API-server impersonation (\code{alice}/\code{privacy-operators},
 
 \textbf{RQ1 corpus.} \NScen{} scenarios with manually specified expected decisions, paths and messages:
 matching and mismatching purposes, private access, multi-hop paths, cycles, missing metadata, multiple
-sources, non-sensitive applications, unresolved references, annotation removal, request-body exposure,
-omitted dependencies, generated Pods and concurrent updates. Each is run through the offline engine
-(\NDecOff{} counted decisions) and replayed on the cluster (\NDecLive{}; the two concurrent decisions are
-covered by the race experiment). The baseline mounts workloads and selects public Services and ignores
-dependency edges.
+sources, non-sensitive applications, a public-only export from a sensitive database, unresolved references,
+annotation removal, request-body exposure, omitted dependencies, generated Pods and concurrent updates.
+All \NScen{} are run through the offline engine (\NDecOff{} counted decisions). The original 30 were replayed
+on the cluster (\NDecLive{} decisions; the two concurrent decisions are covered by the race experiment);
+the public-only case was added after that campaign and evaluated offline only. The baseline mounts
+workloads and selects public Services and ignores dependency edges.
 
 \textbf{RQ2 protocol.} Conditions: \emph{none} (no webhook selects the namespace), \emph{allow-only} (the
 same Service and TLS path, but \code{POST /allow} parses the review and allows it) and \emph{full}. The
@@ -139,19 +171,21 @@ nearest-rank over the pooled samples. We also record the webhook's own timings f
 
 \section{RQ1: Enforcement Accuracy}
 \begin{table}[t]
-\centering\small
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \input{generated/tab_rq1.tex}
-\caption{Counted admission decisions; positive = deny. \emph{Ground truth} also scores flows the graph
-cannot see by design.}\label{tab:rq1}
+\caption{Counted admission decisions; positive = deny. The live rows cover the original 30 scenarios;
+the offline rows include the added public-only case. \emph{Payload truth} is stipulated in the scenario
+and differs from the graph policy.}\label{tab:rq1}
 \end{table}
 Table~\ref{tab:rq1} shows that the firewall makes every decision correctly against the manual expectations,
 both offline and on the real cluster, and that the live decisions are identical to the offline engine's
 (\AgreeLive{}). All expected violation paths appear in the live rejection text in order (\PathsLive{}) and
 every rejection carries source, endpoint, each hop and both purposes (\MsgLive{}). The baseline never
 over-blocks but misses \FnBaseLive{} violations live (\FnBaseOff{} offline): every case that needs a
-dependency edge or more than two hops. Against real-world truth the firewall scores \AccTruth{} because of
-one false negative, an \emph{undeclared} dependency, which is the proposal's stated assumption
-(Section~\ref{sec:possible}).
+dependency edge or more than two hops. Against stipulated payload truth the offline firewall scores
+\AccTruth{}: the undeclared dependency is one false negative, while the public-only export is one
+conservative false positive (Section~\ref{sec:possible}). The public-only label is an assumption in the
+scenario, not something the webhook verifies.
 
 \begin{figure}[t]
 \centering\includegraphics[width=0.95\columnwidth]{figures/rq1_accuracy.pdf}
@@ -205,8 +239,20 @@ that really calls the database without declaring it is admitted while records le
 (``a missing dependency may mask exposure''). Declaration quality bounds what any deployment-time check
 can promise.
 
+\paragraph{Public-only data on a database-to-ads path.} A used path carrying public data differs from an unused
+dependency: the backend may really call the sensitive database yet export only public or aggregated fields
+to ads. We added an offline scenario with exactly that topology and a stipulated public-only payload. The
+firewall denies the ads Service because the PVC-to-ads path exists and the purposes differ; compared with the
+stipulated payload truth this is a false positive. It cannot distinguish that case from a backend that
+forwards patient records, since manifests describe connectivity rather than response contents. We do not
+offer an annotation that developers can set to declare an edge safe: without a trusted check of the
+filter, that would let sensitive flows bypass the policy. A deployment can instead separate public data
+into its own non-sensitive store and exporter so the sensitive PVC has no path to ads. Explicit,
+operator-approved declassification with a verifiable filter is future work. The live unused-path variant
+demonstrates conservative denial, but does not test a used path carrying only public fields.
+
 \begin{table}[t]
-\centering\small
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \input{generated/tab_race.tex}
 \caption{Two updates that are each safe alone but together expose the database, released at the same
 instant against the live webhook.}\label{tab:race}
@@ -224,8 +270,8 @@ not enforced and \code{default} are unaffected (narrowly scoped rules). With the
 revoked it cannot analyse, and it answers \emph{deny} with the request uid (\code{INTERNAL\_ERROR}), never allow.
 \FailClosedOk{} checks pass, including recovery after each failure.
 
-\section{Defects Found Only on a Real Cluster}
-\NTests{} offline tests, including a fake API server and a real TLS server on loopback, were green before the
+\section{Defects Found Only on a Real Cluster}\label{sec:cluster-defects}
+The earlier offline tests, including a fake API server and a real TLS server on loopback, were green before the
 first live run. The live run found: (1) the API server calls \code{POST /validate?timeout=5s} and the router
 matched the raw path, so every request returned 404 (fail-closed made this visible at once); (2) response
 headers and body left as two small TCP writes, which with Nagle's algorithm and the peer's delayed ACK added a
@@ -237,43 +283,37 @@ personas had no RBAC. Each has a regression test, and (2) and (3) are measured i
 
 \section{Limitations and Threats to Validity}
 We assume trusted operators, correct PVC annotations and truthful, complete dependency declarations; undeclared
-traffic can bypass the graph. Externally managed databases, Ingress, host networking, Pod exposure, unmanaged
+traffic can bypass the graph. A reachable path may carry only public data; this creates false positives because
+the firewall does not track fields, transformations or runtime payloads. Externally managed databases, Ingress, host networking, Pod exposure, unmanaged
 storage, cross-namespace connections, internet egress and selector-less Services are out of scope, and
-NetworkPolicies are not used to refine the graph. A matching annotation does not prove the application uses data
-for that purpose. The corpus is small and authored by us, so 100\% accuracy shows consistency with our
-expectations rather than coverage of all configurations. Latency was measured on one single-node Kind cluster
-on a laptop, with a dry-run probe from the host; absolute numbers will differ on a production control plane,
-but the three-condition design isolates what the webhook itself adds. Generated-Pod ownership is a naming
-heuristic, and every admission lists the namespace (no cache), so cost grows with namespace size. The
-mitigation of Section~3 needs a single replica. Runtime tracking is future work.
-
-\section{Related Work}
-Resin~\cite{yip09} tracks policy objects with data and checks them at data-flow boundaries; Sesame~\cite{albab24}
-combines policy containers, static analysis and sandboxing to check data release. We apply the
-same intent one level up, at deployment time, on configuration instead of program data flow: cheaper and
-earlier, but only as precise as the declared dependencies. NetworkPolicies~\cite{k8snp} restrict permitted
-connections but do not reveal actual application dependencies.
+NetworkPolicies are not used to refine the graph. A matching annotation cannot prove actual data use.
+The authored corpus does not establish general coverage. Latency comes from one single-node Kind cluster
+with host dry-run probes; production times may differ. Generated-Pod ownership uses a naming heuristic,
+and every admission lists the namespace, so cost grows with size. The mitigation in
+Section~\ref{sec:design} needs a single replica. Recent generated-Pod hardening has only offline tests.
+Runtime tracking remains future work.
 
 \section{Conclusion}
 A graph over annotations, selectors and declared dependencies, searched at admission time, rejects transitive
 purpose violations with an explanation that names the path, at \AddedPHundred{}~ms added p95 at 100 services on a
 real cluster and about \PrivLinesMean{} extra annotation lines per scenario. Its boundaries are measurable:
-undeclared dependencies are missed, unused declared paths are over-blocked, and simultaneous requests can
+undeclared dependencies are missed, public-only or unused declared paths are over-blocked, and simultaneous requests can
 both pass unless serialised. The most reusable lesson is methodological: the defects that mattered for
 performance and availability were invisible offline.
 
 \section*{Reproducing}
-\code{make venv test} (\NTests{} tests), \code{make kind-up}, \code{make live-replay live-race live-mock},
-\code{scripts/live\_rq2.sh} (about one hour), \code{make report}. Raw data: \code{results/live/*.json}.
+See the README for commands and raw data; run \code{make venv test} (\NTests{} tests),
+\code{make kind-up}, \code{make live-replay} and \code{make report}.
 
-\begin{thebibliography}{9}\small
+\section*{Individual Contributions}
+Laukik Rahul Khade focused primarily on webhook integration; Arya Mahadik focused primarily on graph
+analysis. Both contributed approximately equally to testing, experimental analysis and the final report.
+
+\begin{thebibliography}{9}\small\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
 \bibitem{k8sadm} Kubernetes Authors. Dynamic Admission Control. Kubernetes documentation.
-\bibitem{k8sgood} Kubernetes Authors. Admission Webhook Good Practices. Kubernetes documentation.
-\bibitem{k8srbac} Kubernetes Authors. Authorization. Kubernetes documentation.
 \bibitem{k8snp} Kubernetes Authors. Network Policies. Kubernetes documentation.
-\bibitem{yip09} A. Yip, X. Wang, N. Zeldovich, M. F. Kaashoek. Improving Application Security with Data Flow
- Assertions. In \emph{SOSP}, 2009.
-\bibitem{albab24} K. Dak Albab, A. Agvanian, A. Aby, C. Tiffany, A. Portland, S. Ridley, M. Schwarzkopf.
- Sesame: Practical End-to-End Privacy Compliance with Policy Containers and Privacy Regions. In \emph{SOSP}, 2024.
+\bibitem{yip09} A. Yip et al. Improving Application Security with Data Flow Assertions. \emph{SOSP}, 2009.
+\bibitem{albab24} K. Dak Albab et al. Sesame: Practical End-to-End Privacy Compliance with Policy Containers
+ and Privacy Regions. \emph{SOSP}, 2024.
 \end{thebibliography}
 \end{document}

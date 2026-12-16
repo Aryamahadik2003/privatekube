@@ -72,12 +72,16 @@ def test_baseline_misses_transitive_and_dependency_cases_but_never_overblocks(co
     assert base["accuracy"] < full["accuracy"]
 
 
-def test_undeclared_dependency_is_reported_as_a_known_miss_not_hidden(corpus):
+def test_payload_precision_limits_are_reported_not_hidden(corpus):
     truth = metrics(corpus["records"]["full"], "truth")
     assert truth["fn"] == 1
+    assert truth["fp"] == 1
     summary = summarize(corpus)
     names = [k["scenario"] for k in summary["known_limitations"]]
-    assert names == ["omitted-dependency-known-miss"]
+    assert names == [
+        "omitted-dependency-known-miss",
+        "public-only-database-flow-known-overblock",
+    ]
 
 
 def test_every_violation_rejection_explains_source_path_endpoint_and_mismatch(corpus):
