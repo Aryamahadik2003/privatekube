@@ -14,9 +14,9 @@ Sensitive PVC -> db Deployment -> db Service -> backend Deployment -> public Ser
 ```
 
 > **Status: complete against the proposal.** Policy engine, webhook, deployment on a real Kind cluster,
-> live evaluation (RQ1/RQ2/RQ3), mock-service demo, concurrency and fail-closed experiments, and the final
-> report are all built and run. Start with [docs/PROGRESS.md](docs/PROGRESS.md) (what was done, results,
-> what went wrong) and `report/report.pdf` (`make report`).
+> live evaluation (RQ1/RQ2/RQ3), mock-service demo, and concurrency and fail-closed experiments
+> are built and run. Start with [docs/PROGRESS.md](docs/PROGRESS.md) for the results and known limits.
+> The final report and presentation are submitted separately from this code repository.
 
 ## Quick start
 
@@ -39,7 +39,6 @@ make live-mock         # mock services: possible vs actual exposure
 make live-race         # concurrent updates: documented limitation vs --serialize
 make live-failclosed   # webhook down / cannot read the API
 make live-rq2          # latency campaign, about an hour, leave the machine idle
-make report            # figures + tables + report/report.pdf from results/
 ```
 
 On macOS with Podman, start the VM first (`podman machine start`), verify `podman info`,
@@ -96,10 +95,9 @@ src/privacyfw/   engine + webhook (stdlib-only runtime; PyYAML for CLI/eval)
 scenarios/       31 scenario files (compact YAML -> real manifests) with manual expectations
 deploy/          namespace, RBAC, webhook Deployment/Service, ValidatingWebhookConfiguration, demo manifests
 scripts/         container_runtime.sh, build_image.sh, kind_up.sh, kind_down.sh, redeploy.sh,
-                 gen_certs.sh, demo_cluster.sh, live_rq2.sh, make_report.py
+                 gen_certs.sh, demo_cluster.sh, live_rq2.sh
 tests/           unit, scenario corpus, HTTP/TLS server, keep-alive, serialize, fake API server, CLI, deploy checks
 results/         offline reports; results/live/ = real-cluster data and reports
-report/          final report (LaTeX, built from results/ by `make report`)
 docs/            PROGRESS.md (start here), ARCHITECTURE.md, DEMO.md
 ```
 
@@ -108,4 +106,3 @@ docs/            PROGRESS.md (start here), ARCHITECTURE.md, DEMO.md
 - [docs/PROGRESS.md](docs/PROGRESS.md) - what we built, results, what worked / did not, what is left
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - graph model, decision pipeline, every design decision and deviation
 - [docs/DEMO.md](docs/DEMO.md) - the script for showing this
-- [docs/PRESENTATION.md](docs/PRESENTATION.md) - six-minute class presentation and live demo

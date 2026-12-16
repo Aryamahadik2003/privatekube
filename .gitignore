@@ -12,3 +12,9 @@ report/*.log
 report/*.out
 report/*.toc
 PrivateKube_Final_Submission.zip
+report/
+Privacy_Policy_Firewall_Presentation.pptx
+docs/PRESENTATION.md
+scripts/build_presentation.py
+scripts/presentation_theme.xml
+scripts/make_report.py

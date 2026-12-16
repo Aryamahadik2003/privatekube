@@ -6,7 +6,7 @@ PYTHON  ?= python3
 export PYTHONPATH := src
 
 .PHONY: venv test lint eval bench demo-offline certs image kind-up kind-down kind-demo redeploy \
-        live-replay live-race live-mock live-failclosed live-rq2 live-all report clean
+        live-replay live-race live-mock live-failclosed live-rq2 live-all clean
 
 venv:            ## create .venv with runtime + dev deps (small)
 	$(PYTHON) -c 'import sys; assert sys.version_info >= (3, 10), "Python 3.10+ required; set PYTHON=/path/to/python3"'
@@ -63,17 +63,7 @@ live-failclosed: ## webhook down / unable to read the API: requests are rejected
 live-rq2:        ## RQ2 live campaign (~1 h): 2x2 ablation + full sweep; leave the machine idle
 	scripts/live_rq2.sh
 
-live-all: kind-up live-replay live-race live-mock live-failclosed live-rq2 report
-
-report:          ## figures + tables from results/ and the PDF (needs matplotlib + pdflatex or tectonic)
-	.venv/bin/pip install -q matplotlib
-	$(PY) scripts/make_report.py
-	cd report && if command -v pdflatex >/dev/null 2>&1; then \
-		pdflatex -interaction=nonstopmode report.tex >/dev/null && \
-		pdflatex -interaction=nonstopmode report.tex >/dev/null; \
-	elif command -v tectonic >/dev/null 2>&1; then \
-		tectonic report.tex; \
-	else echo 'Install pdflatex or tectonic to build the PDF' >&2; exit 1; fi
+live-all: kind-up live-replay live-race live-mock live-failclosed live-rq2
 
 clean:
 	rm -rf .pytest_cache .ruff_cache deploy/certs

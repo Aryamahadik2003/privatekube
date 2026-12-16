@@ -40,8 +40,8 @@ change has passed the offline suite; the Kind replay has not been rerun because 
 | Sec 6 baseline tests: annotation removal, request body, omitted dependency, concurrency | done | scenarios 22/23, 25, 26, 30 |
 | Sec 6 mock services: real multi-hop transfer vs unused path | done, live | `LIVE_MOCK_REPORT.md` |
 | Sec 6 RQ2: none / allow-only / full, 20 warm-up + 100 measured x 3 runs, 10/50/100 services, density / path / sources, p50 + p95, overhead, analysis time, API-read time, hardware + versions | done, live | `results/live/LIVE_BENCH_*.md`, `bench_*.json` |
-| Sec 6 RQ3 effort + explanation quality | done | `EVAL_REPORT.md`, report section 7 |
-| Sec 7 deliverables: webhook, policy engine, safe/unsafe manifests, automated tests, measurement scripts, final report, live demo | done | `deploy/demo`, `tests/`, `scripts/`, `report/report.pdf`, `make kind-demo` |
+| Sec 6 RQ3 effort + explanation quality | done | `EVAL_REPORT.md`; final report submitted separately |
+| Sec 7 deliverables: webhook, policy engine, safe/unsafe manifests, automated tests, measurement scripts, final report, live demo | done | `deploy/demo`, `tests/`, `scripts/`, `make kind-demo`; final report submitted separately |
 
 Deviation (unchanged): the webhook uses a small stdlib REST reader instead of the `kubernetes` Python package
 (see ARCHITECTURE.md section 4).
@@ -111,10 +111,9 @@ run is expected to fail in the tests, not the engine.
 ## 5. Reproduce
 
 ```bash
-make venv && make test lint        # 247 tests
+make venv && make test lint        # full test and lint suite
 make eval && make bench            # offline RQ1/RQ3 and light RQ2
 make kind-up && make kind-demo     # real cluster + live demo
 make live-replay live-race live-mock live-failclosed
 make live-rq2                      # about an hour; leave the machine idle
-make report                        # report/report.pdf from results/
 ```

@@ -1,6 +1,6 @@
 # Extended demo (about 8 minutes)
 
-For the class's six-minute hard limit, use [PRESENTATION.md](PRESENTATION.md).
+For a six-minute class presentation, rehearse the live demo and use the saved results below.
 
 Part A needs nothing but Python. Part B needs a running Docker or Podman engine, Kind,
 and kubectl. With Podman, run `podman machine start`, verify `podman info`, then
@@ -49,7 +49,7 @@ make live-race      # concurrent updates: documented limitation (39/40 both admi
 ```
 
 Results land in [results/live/](../results/live). `make live-rq2` (about an hour, machine idle) re-runs the
-latency campaign; `make report` rebuilds the figures and `report/report.pdf` from `results/`.
+latency campaign. The final report is submitted separately from this code repository.
 
 ## C. Talking points
 
