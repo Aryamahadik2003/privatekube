@@ -321,7 +321,8 @@ def _mock_manifests(ns: str, variant: dict[str, Any]) -> list[tuple[dict, str]]:
         (_mock_deployment("db", ns, records=3, pvcs=("patients",)), "developer"),
         (b.service("db", ns, selects="db", port=MOCK_PORT), "developer"),
         (_mock_deployment("backend", ns, active=variant["active"], depends_on=backend_deps,
-                          upstreams=(f"http://db:{MOCK_PORT}/{variant.get('upstream_path', 'records')}",)),
+                          upstreams=(f"http://db:{MOCK_PORT}/"
+                                     f"{variant.get('upstream_path', 'records')}",)),
          "developer"),
         (b.service("ads", ns, type="LoadBalancer", selects="backend",
                    purpose=variant["endpoint_purpose"], port=MOCK_PORT), "operator"),

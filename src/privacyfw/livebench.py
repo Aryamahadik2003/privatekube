@@ -65,7 +65,9 @@ def _container_runtime_info() -> str:
                                 text=True, check=False)
     except FileNotFoundError:
         return f"{runtime} (unavailable)"
-    return f"{runtime} {result.stdout.strip()}" if result.returncode == 0 else f"{runtime} (unavailable)"
+    if result.returncode == 0:
+        return f"{runtime} {result.stdout.strip()}"
+    return f"{runtime} (unavailable)"
 
 
 def _tag(cfg: dict[str, int]) -> str:
